@@ -67,6 +67,7 @@ import dev.halim.shelfdroid.core.ui.R
 import dev.halim.shelfdroid.core.ui.components.MyAlertDialog
 import dev.halim.shelfdroid.core.ui.components.MyOutlinedTextField
 import dev.halim.shelfdroid.core.ui.components.MySegmentedButton
+import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.PasswordTextField
 import dev.halim.shelfdroid.core.ui.components.VisibilityDown
 import dev.halim.shelfdroid.core.ui.components.showErrorSnackbar
@@ -96,6 +97,7 @@ fun LoginScreen(
   onLoggedOut: () -> Unit = {},
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val trustUserCertificates by viewModel.trustUserCertificates.collectAsStateWithLifecycle(false)
   val scope = rememberCoroutineScope()
   val context = LocalContext.current
   val openIdLoginLauncher = remember(context) { AndroidOpenIdLoginLauncher(context) }
@@ -148,6 +150,8 @@ fun LoginScreen(
     focusManager = focusManager,
     openIdRedirectUri = openIdRedirectUri,
     onOpenAppSettings = localNetworkPermissionHandler.openAppSettings,
+    trustUserCertificates = trustUserCertificates,
+    onTrustUserCertificatesChange = viewModel::onTrustUserCertificatesChanged,
     onEvent = viewModel::onEvent,
   )
 }
@@ -158,6 +162,8 @@ fun LoginScreenContent(
   focusManager: FocusManager = LocalFocusManager.current,
   openIdRedirectUri: String = "audiobookshelf://oauth",
   onOpenAppSettings: () -> Unit = {},
+  trustUserCertificates: Boolean = false,
+  onTrustUserCertificatesChange: (Boolean) -> Unit = {},
   onEvent: (LoginEvent) -> Unit = {},
 ) {
   val (serverRef, usernameRef, passwordRef) = remember { FocusRequester.createRefs() }
@@ -228,6 +234,19 @@ fun LoginScreenContent(
         keyboardOptions =
           KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         onNext = { focusManager.moveFocus(FocusDirection.Next) },
+      )
+
+      MySwitch(
+        title = stringResource(R.string.trust_user_certificates),
+        checked = trustUserCertificates,
+        contentDescription = stringResource(R.string.trust_user_certificates),
+        onCheckedChange = onTrustUserCertificatesChange,
+      )
+
+      Text(
+        text = stringResource(R.string.trust_user_certificates_explanation),
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodySmall,
       )
 
       Spacer(modifier = Modifier.height(8.dp))

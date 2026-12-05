@@ -852,6 +852,8 @@
     <string name="server_access">Server access</string>
     <string name="server_access_internet">Internet</string>
     <string name="server_access_local_network">Local network</string>
+    <string name="trust_user_certificates">Trust certificates I installed</string>
+    <string name="trust_user_certificates_explanation">Turn on if your server uses a certificate from your own certificate authority that you installed on this device. Off by default.</string>
     <string name="placeholder_server">https://audiobooks.dev/</string>
     <string name="invalid_server_url">Enter a valid server URL or host, such as example.com or https://example.com/audiobookshelf</string>
     <string name="username">Username</string>

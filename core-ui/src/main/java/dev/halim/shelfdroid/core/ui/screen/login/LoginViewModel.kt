@@ -55,6 +55,12 @@ constructor(
 
   val uiState: StateFlow<LoginUiState> = _uiState
 
+  val trustUserCertificates = loginRepository.trustUserCertificates
+
+  fun onTrustUserCertificatesChanged(trust: Boolean) {
+    viewModelScope.launch { loginRepository.updateTrustUserCertificates(trust) }
+  }
+
   private val _events = MutableSharedFlow<LoginUiEvent>()
   val events = _events.asSharedFlow()
 
