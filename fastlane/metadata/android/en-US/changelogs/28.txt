@@ -1,0 +1,11 @@
+What's new
+- Customize playback speed steps.
+- Search settings and jump to the highlighted option.
+- Match the space around covers to their artwork.
+- See an animated waveform at startup.
+
+Fixes
+- Load audiobooks with many tracks and podcasts with many episodes reliably.
+- Keep playback and download controls visible when an audiobook includes an ebook.
+- Remove empty folders when deleting downloads.
+- Fix overlapping notification options and smooth title and author transitions.
