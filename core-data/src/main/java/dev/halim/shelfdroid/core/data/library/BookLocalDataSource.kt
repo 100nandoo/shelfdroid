@@ -1,7 +1,6 @@
 package dev.halim.shelfdroid.core.data.library
 
 import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToOneOrNull
 import dev.halim.core.network.response.libraryitem.Book
 import dev.halim.shelfdroid.core.database.BookEntity
 import dev.halim.shelfdroid.core.database.MyDatabase
@@ -9,6 +8,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 class BookLocalDataSource @Inject constructor(db: MyDatabase, private val json: Json) {
@@ -16,15 +16,12 @@ class BookLocalDataSource @Inject constructor(db: MyDatabase, private val json: 
   private val queries = db.bookEntityQueries
 
   fun byId(libraryItemId: String): Book? {
-    return queries.byLibraryItemId(libraryItemId).executeAsOneOrNull()?.let { entity ->
-      json.decodeFromString(entity.media)
-    }
+    return queries.readChunkedMedia(queries.mediaChunksByLibraryItemId(libraryItemId), json)
   }
 
   fun flowById(libraryItemId: String): Flow<Book?> {
-    return queries.byLibraryItemId(libraryItemId).asFlow().mapToOneOrNull(Dispatchers.IO).map {
-      entity ->
-      entity?.let { json.decodeFromString(it.media) }
+    return queries.mediaChunksByLibraryItemId(libraryItemId).asFlow().map { query ->
+      withContext(Dispatchers.IO) { queries.readChunkedMedia(query, json) }
     }
   }
 

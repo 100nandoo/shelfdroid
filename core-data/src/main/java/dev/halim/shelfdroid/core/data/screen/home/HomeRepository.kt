@@ -8,8 +8,10 @@ import dev.halim.shelfdroid.core.data.listening.ProgressRepository
 import dev.halim.shelfdroid.core.extensions.toBoolean
 import dev.halim.shelfdroid.download.DownloadRepo
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 
 class HomeRepository
 @Inject
@@ -31,48 +33,49 @@ constructor(
     val downloadSignals = combine(downloads, downloadRepo.durableDownloads) { _, _ -> Unit }
 
     return combine(libraries, libraryItems, progresses, downloadSignals) {
-      libraries,
-      libraryItems,
-      _,
-      _ ->
-      val result = libraries.map { (id, name, _, isBookLibrary) ->
-        val isBook = isBookLibrary.toBoolean()
-        val libraryItems = libraryItems.getOrDefault(id, emptyList())
+        libraries,
+        libraryItems,
+        _,
+        _ ->
+        val result = libraries.map { (id, name, _, isBookLibrary) ->
+          val isBook = isBookLibrary.toBoolean()
+          val libraryItems = libraryItems.getOrDefault(id, emptyList())
 
-        val library =
-          if (isBook) {
-            val books = libraryItems.map { item ->
-              val book = libraryItemRepo.bookById(item.id)
-              val isDownloaded =
-                book?.let {
-                  val localTrackUris =
-                    downloadRepo.localBookTrackUris(item.title, item.author, it.audioTracks)
-                  val downloadedFilenames =
-                    it.audioTracks
-                      .filter { track -> track.index in localTrackUris }
-                      .map { track -> track.metadata.filename }
-                      .toSet()
-                  isBookFullyDownloaded(
-                    trackFilenames = it.audioTracks.map { track -> track.metadata.filename },
-                    downloadedTrackFilenames = downloadedFilenames,
-                  )
-                } ?: false
-              mapper.toBookUiState(item, isDownloaded)
+          val library =
+            if (isBook) {
+              val books = libraryItems.map { item ->
+                val book = libraryItemRepo.bookById(item.id)
+                val isDownloaded =
+                  book?.let {
+                    val localTrackUris =
+                      downloadRepo.localBookTrackUris(item.title, item.author, it.audioTracks)
+                    val downloadedFilenames =
+                      it.audioTracks
+                        .filter { track -> track.index in localTrackUris }
+                        .map { track -> track.metadata.filename }
+                        .toSet()
+                    isBookFullyDownloaded(
+                      trackFilenames = it.audioTracks.map { track -> track.metadata.filename },
+                      downloadedTrackFilenames = downloadedFilenames,
+                    )
+                  } ?: false
+                mapper.toBookUiState(item, isDownloaded)
+              }
+              LibraryUiState(id, name, true, books = books)
+            } else {
+              val podcasts = libraryItems.map { item ->
+                val episodes = podcastEpisodeRepo.byLibraryItemId(item.id)
+                val downloadedEpisodeIds =
+                  downloadRepo.podcastDownloadedEpisodeIds(item.title, episodes)
+                mapper.toPodcastUiState(item, downloadedEpisodeIds)
+              }
+              LibraryUiState(id, name, false, podcasts = podcasts)
             }
-            LibraryUiState(id, name, true, books = books)
-          } else {
-            val podcasts = libraryItems.map { item ->
-              val episodes = podcastEpisodeRepo.byLibraryItemId(item.id)
-              val downloadedEpisodeIds =
-                downloadRepo.podcastDownloadedEpisodeIds(item.title, episodes)
-              mapper.toPodcastUiState(item, downloadedEpisodeIds)
-            }
-            LibraryUiState(id, name, false, podcasts = podcasts)
-          }
-        library
+          library
+        }
+        result
       }
-      result
-    }
+      .flowOn(Dispatchers.IO)
   }
 
   suspend fun deleteItem(

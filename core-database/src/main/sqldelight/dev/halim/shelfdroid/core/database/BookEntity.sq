@@ -3,10 +3,21 @@ CREATE TABLE BookEntity (
   media TEXT NOT NULL
 );
 
-byLibraryItemId:
-SELECT *
-FROM BookEntity
-WHERE libraryItemId = :libraryItemId;
+-- Bound each result row so large media values fit in Android's CursorWindow.
+mediaChunksByLibraryItemId:
+WITH RECURSIVE chunkOffsets(position, byteCount) AS (
+  SELECT 1, length(CAST(media AS BLOB))
+  FROM BookEntity
+  WHERE libraryItemId = :libraryItemId
+  UNION ALL
+  SELECT position + 262144, byteCount
+  FROM chunkOffsets
+  WHERE position + 262144 <= byteCount
+)
+SELECT CAST(substr(CAST(media AS BLOB), position, 262144) AS BLOB)
+FROM BookEntity CROSS JOIN chunkOffsets
+WHERE libraryItemId = :libraryItemId
+ORDER BY position;
 
 insert:
 INSERT OR REPLACE INTO BookEntity(libraryItemId, media)

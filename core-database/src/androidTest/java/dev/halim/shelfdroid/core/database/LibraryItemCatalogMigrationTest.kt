@@ -214,7 +214,10 @@ class LibraryItemCatalogMigrationTest {
     }
 
     AndroidSqliteDriver(MyDatabase.Schema, context, databaseName).use { driver ->
-      assertEquals(null, BookEntityQueries(driver).byLibraryItemId("book-1").executeAsOneOrNull())
+      assertEquals(
+        emptyList<ByteArray>(),
+        BookEntityQueries(driver).mediaChunksByLibraryItemId("book-1").executeAsList(),
+      )
     }
 
     context.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null).use { database ->
