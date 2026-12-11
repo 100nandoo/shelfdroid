@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.halim.shelfdroid.download.storage.ReadableStoragePolicy
+import dev.halim.shelfdroid.download.storage.removeEmptyDownloadFolder
 import java.io.IOException
 import java.io.OutputStream
 import java.net.URLConnection
@@ -49,16 +50,18 @@ constructor(
   }
 
   private fun findEpisodeUriInternal(podcastTitle: String, filename: String): Uri? {
+    val relativePath = resolveEpisodeRelativePath(podcastTitle, filename) ?: return null
+    return findEpisodeUriAtPathInternal(relativePath, filename)
+  }
+
+  private fun resolveEpisodeRelativePath(podcastTitle: String, filename: String): String? {
     if (podcastTitle.isBlank() || filename.isBlank()) return null
 
-    val resolvedRelativePath =
-      folderSelectionPolicy.resolveRelativePath(
-        exactRelativePath = readableStoragePolicy.podcastRelativePath(podcastTitle),
-        filename = filename,
-        matches = queryRelativePathMatches(filename),
-      ) ?: return null
-
-    return findEpisodeUriAtPathInternal(resolvedRelativePath, filename)
+    return folderSelectionPolicy.resolveRelativePath(
+      exactRelativePath = readableStoragePolicy.podcastRelativePath(podcastTitle),
+      filename = filename,
+      matches = queryRelativePathMatches(filename),
+    )
   }
 
   private fun findEpisodeUriAtPathInternal(relativePath: String, filename: String): Uri? {
@@ -72,11 +75,19 @@ constructor(
   }
 
   suspend fun deleteEpisode(podcastTitle: String, filename: String): Boolean {
-    return withContext(ioDispatcher) { deleteEpisodeInternal(podcastTitle, filename) }
+    return withContext(ioDispatcher) {
+      val relativePath =
+        resolveEpisodeRelativePath(podcastTitle, filename) ?: return@withContext false
+      val deleted = deleteEpisodeAtPath(relativePath, filename)
+      if (deleted) {
+        removeEmptyDownloadFolder(relativePath, readableStoragePolicy.podcastsRootRelativePath())
+      }
+      deleted
+    }
   }
 
-  private fun deleteEpisodeInternal(podcastTitle: String, filename: String): Boolean {
-    val uri = findEpisodeUriInternal(podcastTitle, filename) ?: return false
+  private fun deleteEpisodeAtPath(relativePath: String, filename: String): Boolean {
+    val uri = findEpisodeUriAtPathInternal(relativePath, filename) ?: return false
     val deleted = resolver.delete(uri, null, null) > 0
     if (deleted) {
       bumpChanges()
@@ -99,7 +110,9 @@ constructor(
     filename: String,
     copyTo: (OutputStream) -> Unit,
   ): Uri {
-    deleteEpisodeInternal(podcastTitle, filename)
+    resolveEpisodeRelativePath(podcastTitle, filename)?.let { relativePath ->
+      deleteEpisodeAtPath(relativePath, filename)
+    }
 
     val values =
       ContentValues().apply {

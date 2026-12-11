@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.halim.shelfdroid.download.storage.ReadableStoragePolicy
+import dev.halim.shelfdroid.download.storage.removeEmptyDownloadFolder
 import java.io.IOException
 import java.io.OutputStream
 import java.net.URLConnection
@@ -123,7 +124,9 @@ constructor(
   suspend fun deleteBook(bookTitle: String, author: String?, filenames: List<String>): Boolean {
     return withContext(ioDispatcher) {
       val relativePath = resolveRelativePathInternal(bookTitle, author, filenames)
-      deleteBookFolderContentsInternal(relativePath) > 0
+      val deleted = deleteBookFolderContentsInternal(relativePath) > 0
+      removeEmptyDownloadFolder(relativePath, readableStoragePolicy.booksRootRelativePath())
+      deleted
     }
   }
 
