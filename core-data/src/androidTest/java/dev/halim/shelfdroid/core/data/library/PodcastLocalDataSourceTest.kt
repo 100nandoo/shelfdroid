@@ -12,9 +12,11 @@ import dev.halim.core.network.response.libraryitem.PodcastMetadata
 import dev.halim.core.network.response.play.AudioTrack
 import dev.halim.shelfdroid.core.data.di.DatabaseModule
 import dev.halim.shelfdroid.core.database.MyDatabase
+import java.util.UUID
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -24,11 +26,34 @@ class PodcastLocalDataSourceTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
 
   @Test
+  fun readsOversizedPodcastMediaAfterReopeningDatabase() {
+    val databaseName = "podcast-media-${UUID.randomUUID()}.db"
+    val windowSizeBytes = 16L * 1024 * 1024
+    val podcast =
+      Podcast(
+        libraryItemId = "large-podcast",
+        metadata = PodcastMetadata(description = "Podcast 🎧\n".repeat(1280 * 1024)),
+      )
+
+    try {
+      withDataSource(databaseName, windowSizeBytes) { dataSource ->
+        dataSource.insert(podcast.libraryItemId, podcast)
+      }
+
+      withDataSource(databaseName, windowSizeBytes) { dataSource ->
+        assertTrue(
+          "Reopening the database changed the podcast",
+          podcast == dataSource.byId(podcast.libraryItemId),
+        )
+      }
+    } finally {
+      context.deleteDatabase(databaseName)
+    }
+  }
+
+  @Test
   fun storesRetrievesAndDeletesPodcastMetadataWithoutEpisodeHistory() {
-    AndroidSqliteDriver(MyDatabase.Schema, context).use { driver ->
-      val database =
-        DatabaseModule.provideSqlDelightAppDatabase(driver, DatabaseModule.provideMapAdapter())
-      val repository = PodcastLocalDataSource(database, Json)
+    withDataSource { dataSource ->
       val podcast =
         Podcast(
           coverPath = "/library/podcasts/cover.jpg",
@@ -63,9 +88,9 @@ class PodcastLocalDataSourceTest {
           maxNewEpisodesToDownload = 3,
         )
 
-      repository.insert("podcast-1", podcast)
+      dataSource.insert("podcast-1", podcast)
 
-      val stored = repository.byId("podcast-1")
+      val stored = dataSource.byId("podcast-1")
       assertEquals("Podcast", stored?.metadata?.title)
       assertEquals("Author", stored?.metadata?.author)
       assertEquals("https://example.com/feed.xml", stored?.metadata?.feedUrl)
@@ -79,9 +104,22 @@ class PodcastLocalDataSourceTest {
       assertEquals(3, stored?.maxNewEpisodesToDownload)
       assertEquals(emptyList<PodcastEpisode>(), stored?.episodes)
 
-      repository.deleteById("podcast-1")
+      dataSource.deleteById("podcast-1")
 
-      assertNull(repository.byId("podcast-1"))
+      assertNull(dataSource.byId("podcast-1"))
     }
+  }
+
+  private fun withDataSource(
+    databaseName: String? = null,
+    windowSizeBytes: Long? = null,
+    block: (PodcastLocalDataSource) -> Unit,
+  ) {
+    AndroidSqliteDriver(MyDatabase.Schema, context, databaseName, windowSizeBytes = windowSizeBytes)
+      .use { driver ->
+        val database =
+          DatabaseModule.provideSqlDelightAppDatabase(driver, DatabaseModule.provideMapAdapter())
+        block(PodcastLocalDataSource(database, Json))
+      }
   }
 }

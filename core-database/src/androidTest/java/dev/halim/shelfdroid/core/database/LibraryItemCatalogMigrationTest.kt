@@ -322,8 +322,8 @@ class LibraryItemCatalogMigrationTest {
         LibraryItemEntityQueries(driver).libraryItemCatalog().executeAsList(),
       )
       assertEquals(
-        null,
-        PodcastEntityQueries(driver).byLibraryItemId("podcast-1").executeAsOneOrNull(),
+        emptyList<ByteArray>(),
+        PodcastEntityQueries(driver).mediaChunksByLibraryItemId("podcast-1").executeAsList(),
       )
       assertEquals(
         emptyList<PodcastEpisodeEntity>(),

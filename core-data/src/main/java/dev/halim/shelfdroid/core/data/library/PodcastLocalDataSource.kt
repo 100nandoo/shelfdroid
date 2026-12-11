@@ -16,7 +16,7 @@ constructor(
   private val queries = db.podcastEntityQueries
 
   fun byId(libraryItemId: String): Podcast? =
-    queries.byLibraryItemId(libraryItemId).executeAsOneOrNull()?.let(::toPodcast)
+    queries.readChunkedMedia(queries.mediaChunksByLibraryItemId(libraryItemId), json)
 
   fun insert(libraryItemId: String, podcast: Podcast) {
     queries.insert(
@@ -31,6 +31,4 @@ constructor(
   fun deleteById(libraryItemId: String) {
     queries.deleteByLibraryItemId(libraryItemId)
   }
-
-  private fun toPodcast(entity: PodcastEntity): Podcast = json.decodeFromString(entity.media)
 }

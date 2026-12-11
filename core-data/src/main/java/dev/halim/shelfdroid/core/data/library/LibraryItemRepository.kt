@@ -32,6 +32,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 class LibraryItemRepository
@@ -214,7 +215,8 @@ constructor(
 
   fun flowBookById(id: String): Flow<Book?> = bookLocalDataSource.flowById(id)
 
-  fun podcastById(id: String): Podcast? = podcastLocalDataSource.byId(id)
+  suspend fun podcastById(id: String): Podcast? =
+    withContext(Dispatchers.IO) { podcastLocalDataSource.byId(id) }
 
   suspend fun idsByLibraryId(libraryId: String): List<String> {
     val result = api.libraryItems(libraryId).getOrNull()
@@ -230,18 +232,19 @@ constructor(
 
   fun flowCatalog(): Flow<Map<String, List<LibraryItemCatalog>>> = observeLibraryItemCatalog()
 
-  fun listExistingPodcastSummaries(libraryId: String): List<ExistingPodcastSummary> {
-    return queries.podcastsByLibraryId(libraryId).executeAsList().map { entity ->
-      val metadata = podcastLocalDataSource.byId(entity.id)?.metadata
-      ExistingPodcastSummary(
-        id = entity.id,
-        itunesId = metadata?.itunesId.orEmpty(),
-        artist = metadata?.author?.ifBlank { null } ?: entity.author,
-        title = metadata?.title?.ifBlank { null } ?: entity.title,
-        feedUrl = metadata?.feedUrl.orEmpty(),
-      )
+  suspend fun listExistingPodcastSummaries(libraryId: String): List<ExistingPodcastSummary> =
+    withContext(Dispatchers.IO) {
+      queries.podcastsByLibraryId(libraryId).executeAsList().map { entity ->
+        val metadata = podcastLocalDataSource.byId(entity.id)?.metadata
+        ExistingPodcastSummary(
+          id = entity.id,
+          itunesId = metadata?.itunesId.orEmpty(),
+          artist = metadata?.author?.ifBlank { null } ?: entity.author,
+          title = metadata?.title?.ifBlank { null } ?: entity.title,
+          feedUrl = metadata?.feedUrl.orEmpty(),
+        )
+      }
     }
-  }
 
   suspend fun cleanupItem(id: String) {
     val entity = queries.byId(id).executeAsOneOrNull()
