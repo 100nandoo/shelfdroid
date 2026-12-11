@@ -45,6 +45,12 @@ constructor(
       okHttpClient.newBuilder().followRedirects(false).build()
     }
 
+  val trustUserCertificates = dataStoreManager.trustUserCertificates
+
+  suspend fun updateTrustUserCertificates(trust: Boolean) {
+    dataStoreManager.updateTrustUserCertificates(trust)
+  }
+
   suspend fun currentServerAccessMode(): ServerAccessMode {
     return dataStoreManager.serverPrefs.firstOrNull()?.accessMode ?: ServerAccessMode.Internet
   }

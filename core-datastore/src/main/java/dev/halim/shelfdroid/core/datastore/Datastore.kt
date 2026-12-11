@@ -39,6 +39,7 @@ private object Keys {
   val USER_PREFS = stringPreferencesKey("user_prefs")
   val AUTH_PROMPT_REASON = stringPreferencesKey("auth_prompt_reason")
   val SERVER_PREFS = stringPreferencesKey("server_prefs")
+  val TRUST_USER_CERTIFICATES = booleanPreferencesKey("trust_user_certificates")
   val DISPLAY_PREFS = stringPreferencesKey("display_prefs")
   val PLAYBACK_PREFS = stringPreferencesKey("playback_prefs")
   val NOTIFICATION_PREFS = stringPreferencesKey("notification_prefs")
@@ -87,6 +88,14 @@ class DataStoreManager @Inject constructor(private val dataStore: DataStore<Pref
       newDeviceId
     }
   }
+
+  val trustUserCertificates: Flow<Boolean> =
+    dataStore.preferenceFlow(Keys.TRUST_USER_CERTIFICATES, false)
+
+  fun currentTrustUserCertificates(): Boolean = runBlocking { trustUserCertificates.first() }
+
+  suspend fun updateTrustUserCertificates(trust: Boolean) =
+    dataStore.updatePreference(Keys.TRUST_USER_CERTIFICATES, trust)
 
   val darkMode: Flow<Boolean> = dataStore.preferenceFlow(Keys.DARK_MODE, true)
 
