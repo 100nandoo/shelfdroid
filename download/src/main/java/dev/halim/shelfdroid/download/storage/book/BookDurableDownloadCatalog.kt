@@ -7,7 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.halim.shelfdroid.download.storage.ReadableStoragePolicy
-import dev.halim.shelfdroid.download.storage.removeEmptyDownloadFolder
+import dev.halim.shelfdroid.download.storage.removeIfEmpty
 import java.io.IOException
 import java.io.OutputStream
 import java.net.URLConnection
@@ -31,7 +31,7 @@ private data class BookCatalogSnapshot(
 class BookDurableDownloadCatalog
 @Inject
 constructor(
-  @ApplicationContext context: Context,
+  @ApplicationContext private val context: Context,
   private val readableStoragePolicy: ReadableStoragePolicy,
   @Named("ioDispatcher") private val ioDispatcher: CoroutineDispatcher,
 ) {
@@ -125,7 +125,7 @@ constructor(
     return withContext(ioDispatcher) {
       val relativePath = resolveRelativePathInternal(bookTitle, author, filenames)
       val deleted = deleteBookFolderContentsInternal(relativePath) > 0
-      removeEmptyDownloadFolder(relativePath, readableStoragePolicy.booksRootRelativePath())
+      readableStoragePolicy.bookDownloadFolder(relativePath)?.removeIfEmpty(context)
       deleted
     }
   }

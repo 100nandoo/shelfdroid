@@ -1,21 +1,20 @@
 package dev.halim.shelfdroid.download.storage
 
-import android.os.Environment
+import android.content.Context
+import android.media.MediaScannerConnection
 import android.system.ErrnoException
 import android.system.Os
 import java.io.File
 
-internal fun removeEmptyDownloadFolder(relativePath: String, rootRelativePath: String) {
-  if (!relativePath.startsWith(rootRelativePath)) return
-  val pathWithinRoot = relativePath.removePrefix(rootRelativePath).removeSuffix("/")
-  if (pathWithinRoot.split('/').any { it.isEmpty() || it == "." || it == ".." }) return
-
-  val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-  val folder = File(downloads, relativePath.removePrefix("${Environment.DIRECTORY_DOWNLOADS}/"))
+internal fun File.removeIfEmpty(context: Context) {
   try {
     // The trailing slash requires a directory. The filesystem checks that it is empty.
-    Os.remove("${folder.path}/")
+    Os.remove("$path/")
   } catch (_: ErrnoException) {
     // The folder may still contain files, already be gone, or be inaccessible.
+    return
   }
+
+  // Files can still display the folder until MediaStore reconciles its directory entry.
+  MediaScannerConnection.scanFile(context, arrayOf(absolutePath), null, null)
 }

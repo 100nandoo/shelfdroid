@@ -2,15 +2,19 @@ package dev.halim.shelfdroid.download.storage
 
 import android.content.Context
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
+import androidx.test.platform.app.InstrumentationRegistry
 import dev.halim.shelfdroid.download.storage.book.BookDurableDownloadCatalog
 import dev.halim.shelfdroid.download.storage.podcast.PodcastDurableDownloadCatalog
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,42 +28,62 @@ class DownloadFolderCleanupTest {
 
   @Test
   fun deleteBook_removesEmptyFolder() = runBlocking {
-    val catalog = BookDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
-    val title = "Book ${UUID.randomUUID()}"
-    val author = "ShelfDroid"
-    val relativePath = storagePolicy.bookRelativePath(title, author)
-    val folder = downloadFolder(relativePath)
-    val filename = "track.mp3"
-    val uri = catalog.writeTrack(relativePath, filename) { it.write(0) }
+    withDownloadedBook { folder, deleteBook ->
+      assertTrue(folder.isDirectory)
+      assertTrue(isIndexed(folder))
+      assertTrue(deleteBook())
+      assertFalse(folder.exists())
+      awaitIndexRemoval(folder)
+    }
+  }
+
+  @Test
+  fun deleteBook_keepsFolderWithSubdirectory() = runBlocking {
+    withDownloadedBook { folder, deleteBook ->
+      val subdirectory = File(folder, "extras")
+      try {
+        assertTrue(subdirectory.mkdir())
+        assertTrue(deleteBook())
+        assertTrue(subdirectory.isDirectory)
+      } finally {
+        subdirectory.delete()
+      }
+    }
+  }
+
+  @Test
+  fun deleteEpisode_forReplacementKeepsEmptyFolder() = runBlocking {
+    val catalog = PodcastDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
+    val title = "Podcast ${UUID.randomUUID()}"
+    val folder = downloadFolder(storagePolicy.podcastRelativePath(title))
+    val filename = "episode.mp3"
+    val uri = catalog.writeEpisode(title, filename) { it.write(0) }
 
     try {
+      assertTrue(catalog.deleteEpisode(title, filename, removeEmptyFolder = false))
       assertTrue(folder.isDirectory)
-      assertTrue(catalog.deleteBook(title, author, listOf(filename)))
-      assertFalse(folder.exists())
     } finally {
       context.contentResolver.delete(uri, null, null)
       folder.delete()
     }
   }
 
-  @Test
-  fun deleteBook_keepsFolderWithSubdirectory() = runBlocking {
+  private suspend fun withDownloadedBook(test: suspend (File, suspend () -> Boolean) -> Unit) {
     val catalog = BookDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
     val title = "Book ${UUID.randomUUID()}"
     val author = "ShelfDroid"
     val relativePath = storagePolicy.bookRelativePath(title, author)
     val folder = downloadFolder(relativePath)
-    val subdirectory = File(folder, "extras")
     val filename = "track.mp3"
-    val uri = catalog.writeTrack(relativePath, filename) { it.write(0) }
 
     try {
-      assertTrue(subdirectory.mkdir())
-      assertTrue(catalog.deleteBook(title, author, listOf(filename)))
-      assertTrue(subdirectory.isDirectory)
+      val uri = catalog.writeTrack(relativePath, filename) { it.write(0) }
+      try {
+        test(folder) { catalog.deleteBook(title, author, listOf(filename)) }
+      } finally {
+        context.contentResolver.delete(uri, null, null)
+      }
     } finally {
-      context.contentResolver.delete(uri, null, null)
-      subdirectory.delete()
       folder.delete()
     }
   }
@@ -74,14 +98,34 @@ class DownloadFolderCleanupTest {
 
     try {
       assertTrue(folder.isDirectory)
+      assertTrue(isIndexed(folder))
       assertTrue(catalog.deleteEpisode(title, "first.mp3"))
       assertTrue(folder.isDirectory)
+      assertTrue(isIndexed(folder))
       assertTrue(catalog.deleteEpisode("Renamed $title", "last.mp3"))
       assertFalse(folder.exists())
+      awaitIndexRemoval(folder)
     } finally {
       context.contentResolver.delete(first, null, null)
       context.contentResolver.delete(last, null, null)
       folder.delete()
+    }
+  }
+
+  private suspend fun awaitIndexRemoval(folder: File) {
+    withTimeout(3_000) {
+      while (isIndexed(folder)) delay(50)
+    }
+  }
+
+  private fun isIndexed(folder: File): Boolean {
+    // MediaStore directory rows have no owner and are filtered out of app queries.
+    val command =
+      "content query --uri content://media/external/file --projection _data --where format=12289"
+    val result =
+      InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+    return ParcelFileDescriptor.AutoCloseInputStream(result).bufferedReader().use {
+      it.lineSequence().any { line -> line.substringAfter(" _data=") == folder.absolutePath }
     }
   }
 

@@ -244,7 +244,7 @@ constructor(
       return
     }
 
-    podcastDurableDownloadCatalog.deleteEpisode(podcastTitle, filename)
+    podcastDurableDownloadCatalog.deleteEpisode(podcastTitle, filename, removeEmptyFolder = false)
     if (downloadById(download.id) != null) {
       downloadManager.removeDownload(download.id)
     }

@@ -7,7 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.halim.shelfdroid.download.storage.ReadableStoragePolicy
-import dev.halim.shelfdroid.download.storage.removeEmptyDownloadFolder
+import dev.halim.shelfdroid.download.storage.removeIfEmpty
 import java.io.IOException
 import java.io.OutputStream
 import java.net.URLConnection
@@ -31,7 +31,7 @@ private data class PodcastCatalogSnapshot(
 class PodcastDurableDownloadCatalog
 @Inject
 constructor(
-  @ApplicationContext context: Context,
+  @ApplicationContext private val context: Context,
   private val readableStoragePolicy: ReadableStoragePolicy,
   @Named("ioDispatcher") private val ioDispatcher: CoroutineDispatcher,
 ) {
@@ -74,13 +74,17 @@ constructor(
     return snapshot().relativePathsByFilename[filename].orEmpty()
   }
 
-  suspend fun deleteEpisode(podcastTitle: String, filename: String): Boolean {
+  suspend fun deleteEpisode(
+    podcastTitle: String,
+    filename: String,
+    removeEmptyFolder: Boolean = true,
+  ): Boolean {
     return withContext(ioDispatcher) {
       val relativePath =
         resolveEpisodeRelativePath(podcastTitle, filename) ?: return@withContext false
       val deleted = deleteEpisodeAtPath(relativePath, filename)
-      if (deleted) {
-        removeEmptyDownloadFolder(relativePath, readableStoragePolicy.podcastsRootRelativePath())
+      if (deleted && removeEmptyFolder) {
+        readableStoragePolicy.podcastDownloadFolder(relativePath)?.removeIfEmpty(context)
       }
       deleted
     }
