@@ -13,6 +13,7 @@ import dev.halim.shelfdroid.core.PlayerUiState
 import dev.halim.shelfdroid.core.SeekControlsState
 import dev.halim.shelfdroid.core.data.prefs.PrefsRepository
 import dev.halim.shelfdroid.core.data.screen.player.PlayerRepository
+import dev.halim.shelfdroid.core.playback.EXPANDED_PLAYER_FINE_SPEED_OPTIONS
 import dev.halim.shelfdroid.core.playback.nextPlaybackSpeed
 import dev.halim.shelfdroid.core.playback.nextSleepTimerDuration
 import dev.halim.shelfdroid.core.playback.togglePlaybackSpeed
@@ -64,19 +65,25 @@ constructor(
   private val playbackScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
   init {
-    syncScope.launch {
+    syncScope.launch(Dispatchers.Main) {
       prefsRepository.playerPrefs.collect { prefs ->
+        if (prefs.usePointTwoSpeedSteps && !playerPrefs.value.usePointTwoSpeedSteps) {
+          val speed = uiState.value.advancedControl.speed
+          val boundedSpeed =
+            speed.coerceIn(
+              EXPANDED_PLAYER_FINE_SPEED_OPTIONS.first(),
+              EXPANDED_PLAYER_FINE_SPEED_OPTIONS.last(),
+            )
+          if (boundedSpeed != speed) setPlaybackSpeed(boundedSpeed)
+        }
         playerPrefs.value = prefs
         uiState.update {
           it.copy(
             chapterTitleLine = prefs.chapterTitleLine,
             chapterTimeDisplay = prefs.chapterTimeDisplay,
+            usePointTwoSpeedSteps = prefs.usePointTwoSpeedSteps,
           )
         }
-      }
-    }
-    syncScope.launch(Dispatchers.Main) {
-      playerPrefs.collect { prefs ->
         playerManager.player.get().apply {
           setSeekBackIncrementMs(prefs.seekBackSeconds * 1000L)
           setSeekForwardIncrementMs(prefs.seekForwardSeconds * 1000L)
@@ -262,9 +269,13 @@ constructor(
       } else {
         nextPlaybackSpeed(currentSpeed, prefs.playbackSpeedCycle)
       }
+    setPlaybackSpeed(speed)
+    return true
+  }
+
+  private fun setPlaybackSpeed(speed: Float) {
     uiState.update { playerRepository.changeSpeed(it, speed) }
     playerManager.player.get().setPlaybackSpeed(speed)
-    return true
   }
 
   fun emptyState(): PlayerUiState {

@@ -58,6 +58,7 @@ data class PlayerUiState(
   val downloadState: DownloadState = DownloadState.Unknown,
   val chapterTitleLine: Int = 2,
   val chapterTimeDisplay: ChapterTimeDisplay = ChapterTimeDisplay.TimeRange,
+  val usePointTwoSpeedSteps: Boolean = false,
 )
 
 data class PlayerTrack(

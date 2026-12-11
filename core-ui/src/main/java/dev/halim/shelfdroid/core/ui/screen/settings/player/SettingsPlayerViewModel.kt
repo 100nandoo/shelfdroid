@@ -26,6 +26,7 @@ constructor(private val repository: SettingsPlayerRepository) : ViewModel() {
           chapterTimeDisplay = it.chapterTimeDisplay,
           seekBackSeconds = it.seekBackSeconds,
           seekForwardSeconds = it.seekForwardSeconds,
+          usePointTwoSpeedSteps = it.usePointTwoSpeedSteps,
         )
       }
       .stateIn(viewModelScope, SharingStarted.Lazily, SettingsPlayerUiState())
@@ -40,6 +41,8 @@ constructor(private val repository: SettingsPlayerRepository) : ViewModel() {
         viewModelScope.launch { repository.updateSeekBackSeconds(event.seconds) }
       is SettingsPlayerEvent.ChangeSeekForwardSeconds ->
         viewModelScope.launch { repository.updateSeekForwardSeconds(event.seconds) }
+      is SettingsPlayerEvent.ChangeSpeedSteps ->
+        viewModelScope.launch { repository.updateSpeedSteps(event.usePointTwoSpeedSteps) }
     }
   }
 }
@@ -52,4 +55,6 @@ sealed interface SettingsPlayerEvent {
   data class ChangeSeekBackSeconds(val seconds: Int) : SettingsPlayerEvent
 
   data class ChangeSeekForwardSeconds(val seconds: Int) : SettingsPlayerEvent
+
+  data class ChangeSpeedSteps(val usePointTwoSpeedSteps: Boolean) : SettingsPlayerEvent
 }

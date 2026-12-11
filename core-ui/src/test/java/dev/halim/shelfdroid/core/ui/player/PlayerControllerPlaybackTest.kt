@@ -6,6 +6,7 @@ import dev.halim.shelfdroid.core.PlayerState
 import dev.halim.shelfdroid.core.PlayerUiState
 import dev.halim.shelfdroid.core.data.screen.player.PlayerRepository
 import dev.halim.shelfdroid.core.data.screen.player.PreparedPlayback
+import dev.halim.shelfdroid.core.prefs.PlayerPrefs
 import dev.halim.shelfdroid.media.di.MediaControllerManager
 import dev.halim.shelfdroid.media.playback.PlayerStore
 import java.util.concurrent.CountDownLatch
@@ -122,6 +123,7 @@ class PlayerControllerPlaybackTest {
     val started = CountDownLatch(1)
     val release = CountDownLatch(1)
     `when`(store.uiState).thenReturn(uiState)
+    `when`(store.playerPrefs).thenReturn(MutableStateFlow(PlayerPrefs()))
     doAnswer {
         started.countDown()
         check(release.await(5, TimeUnit.SECONDS))
@@ -153,5 +155,45 @@ class PlayerControllerPlaybackTest {
     assertEquals("fast", uiState.value.id)
     verify(repository).activatePlayback(fast)
     verify(repository, never()).activatePlayback(slow)
+  }
+
+  @Test
+  fun preparedPlaybackUsesTheCurrentSpeedStepPreference() = runBlocking {
+    val repository = mock(PlayerRepository::class.java)
+    val store = mock(PlayerStore::class.java)
+    val initial = PlayerUiState()
+    val uiState = MutableStateFlow(initial)
+    val playerPrefs = MutableStateFlow(PlayerPrefs())
+    val book = PreparedPlayback(PlayerUiState(id = "book"), "book-session")
+    val episode =
+      PreparedPlayback(PlayerUiState(id = "podcast", episodeId = "episode"), "episode-session")
+    `when`(store.uiState).thenReturn(uiState)
+    `when`(store.playerPrefs).thenReturn(playerPrefs)
+    doAnswer {
+        playerPrefs.value = PlayerPrefs(usePointTwoSpeedSteps = true)
+        book
+      }
+      .`when`(repository)
+      .prepareBookPlayback("book", initial.advancedControl, ChangeBehaviour.Book)
+    doReturn(Result.success(episode))
+      .`when`(repository)
+      .preparePodcastPlayback("podcast", "episode", initial.advancedControl, ChangeBehaviour.Type)
+    val scope = CoroutineScope(Dispatchers.Unconfined)
+    val controller =
+      PlayerController(
+        mediaControl = Lazy<MediaControllerManager> { error("Unused") },
+        playerRepository = repository,
+        playerStore = store,
+        scope = scope,
+        mainScope = scope,
+      )
+
+    controller.onEvent(PlayerEvent.PlayBook("book"))
+    assertEquals("book", uiState.value.id)
+    assertTrue(uiState.value.usePointTwoSpeedSteps)
+
+    controller.onEvent(PlayerEvent.PlayPodcast("podcast", "episode"))
+    assertEquals("episode", uiState.value.episodeId)
+    assertTrue(uiState.value.usePointTwoSpeedSteps)
   }
 }

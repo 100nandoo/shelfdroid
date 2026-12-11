@@ -101,6 +101,7 @@ object SettingsSearchSettingId {
   const val SEEK_FORWARD_INTERVAL = "player.seek_forward_interval"
   const val CHAPTER_TIME_DISPLAY = "player.chapter_time_display"
   const val CHAPTER_TITLE_MAX_LINES = "player.chapter_title_max_lines"
+  const val PLAYBACK_SPEED_STEP = "player.playback_speed_step"
   const val KEEP_SPEED_BETWEEN_TYPES = "playback.keep_speed_between_types"
   const val KEEP_TIMER_BETWEEN_TYPES = "playback.keep_timer_between_types"
   const val KEEP_SPEED_BETWEEN_EPISODES = "playback.keep_speed_between_episodes"
@@ -271,6 +272,16 @@ fun rememberSettingsSearchIndex(
         listOf(settings, player, stringResource(R.string.chapter)),
         keywords = "text rows lines",
         aliases = listOf("chapter title lines", "chapter title length"),
+      )
+    )
+    add(
+      SettingsSearchEntry(
+        SettingsSearchSettingId.PLAYBACK_SPEED_STEP,
+        SettingsSearchDestination.PLAYER,
+        stringResource(R.string.use_point_two_speed_steps),
+        listOf(settings, player, stringResource(R.string.speed_section)),
+        keywords = "0.2 0.25 speed slider increment expanded player",
+        aliases = listOf("playback speed step", "speed increment"),
       )
     )
     add(

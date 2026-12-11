@@ -124,6 +124,11 @@ _Avoid_: Big player
 The amount of playback time moved by one forward or backward seek action. Listeners choose each direction independently, and each choice applies across playback controls.
 _Avoid_: Skip duration, seek speed
 
+**Playback speed step**:
+The spacing between adjacent speed choices in the **Expanded player**. Listeners choose between 0.25× and 0.2× independently of the **Playback speed notification mode** and **Playback speed cycle**.
+Enabling 0.2× steps moves any speed outside 0.6×–1.8× to the nearest endpoint.
+_Avoid_: Speed mode, playback speed cycle
+
 **Media notification action**:
 A listener-selectable control in the Android media notification, such as sleep timer, next chapter, or playback speed.
 _Avoid_: Notification rule, server notification action

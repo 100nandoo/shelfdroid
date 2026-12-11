@@ -188,7 +188,11 @@ constructor(
     result.fold(
       onSuccess = { playback ->
         playerRepository.activatePlayback(playback)
-        uiState.value = playback.uiState
+        uiState.update {
+          playback.uiState.copy(
+            usePointTwoSpeedSteps = playerStore.playerPrefs.value.usePointTwoSpeedSteps
+          )
+        }
         playerStore.playContent()
       },
       onFailure = { error ->

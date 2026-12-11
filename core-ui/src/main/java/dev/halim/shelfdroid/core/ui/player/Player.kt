@@ -164,6 +164,7 @@ fun Player(
               playPause = uiState.value.playPause,
               seekControls = uiState.value.seekControls,
               onSwipeUp = onSwipeUp,
+              usePointTwoSpeedSteps = uiState.value.usePointTwoSpeedSteps,
               onSwipeDownProgress = { progress ->
                 isDraggingPlayer = true
                 dragProgress = progress

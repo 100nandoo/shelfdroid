@@ -24,6 +24,10 @@ class SettingsPlayerRepository @Inject constructor(private val prefsRepository: 
     updatePlayerPrefs { it.copy(seekForwardSeconds = seconds) }
   }
 
+  suspend fun updateSpeedSteps(usePointTwoSpeedSteps: Boolean) {
+    updatePlayerPrefs { it.copy(usePointTwoSpeedSteps = usePointTwoSpeedSteps) }
+  }
+
   private suspend fun updatePlayerPrefs(update: (PlayerPrefs) -> PlayerPrefs) {
     prefsRepository.updatePlayerPrefs(update)
   }

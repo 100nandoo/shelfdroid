@@ -615,6 +615,8 @@
     <string name="chapter">Chapter</string>
     <string name="time_range">Time range</string>
     <string name="duration_short">Duration (short)</string>
+    <string name="speed_section">Speed</string>
+    <string name="use_point_two_speed_steps">Use 0.2× speed steps</string>
     <!--Settings Player-->
 
     <!--Settings Playback-->

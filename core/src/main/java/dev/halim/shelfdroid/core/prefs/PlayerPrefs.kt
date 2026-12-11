@@ -18,4 +18,5 @@ data class PlayerPrefs(
   val chapterTimeDisplay: ChapterTimeDisplay = ChapterTimeDisplay.DurationShort,
   val seekBackSeconds: Int = DEFAULT_SEEK_INTERVAL_SECONDS,
   val seekForwardSeconds: Int = DEFAULT_SEEK_INTERVAL_SECONDS,
+  val usePointTwoSpeedSteps: Boolean = false,
 )

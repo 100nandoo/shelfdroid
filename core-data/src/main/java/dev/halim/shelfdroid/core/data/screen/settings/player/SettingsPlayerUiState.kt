@@ -8,4 +8,5 @@ data class SettingsPlayerUiState(
   val chapterTimeDisplay: ChapterTimeDisplay = ChapterTimeDisplay.TimeRange,
   val seekBackSeconds: Int = DEFAULT_SEEK_INTERVAL_SECONDS,
   val seekForwardSeconds: Int = DEFAULT_SEEK_INTERVAL_SECONDS,
+  val usePointTwoSpeedSteps: Boolean = false,
 )

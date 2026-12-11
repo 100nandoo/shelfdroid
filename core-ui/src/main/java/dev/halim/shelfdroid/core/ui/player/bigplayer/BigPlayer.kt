@@ -22,6 +22,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import dev.halim.shelfdroid.core.PlayerChapter
 import dev.halim.shelfdroid.core.R as CoreR
 import dev.halim.shelfdroid.core.SeekControlsState
 import dev.halim.shelfdroid.core.extensions.formatChapterTime
+import dev.halim.shelfdroid.core.playback.EXPANDED_PLAYER_FINE_SPEED_OPTIONS
 import dev.halim.shelfdroid.core.prefs.ChapterTimeDisplay
 import dev.halim.shelfdroid.core.ui.Animations
 import dev.halim.shelfdroid.core.ui.R
@@ -62,6 +64,7 @@ import dev.halim.shelfdroid.core.ui.player.SeekForwardButton
 import dev.halim.shelfdroid.core.ui.preview.AnimatedPreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.Defaults
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 @Composable
@@ -85,6 +88,7 @@ fun BigPlayerContent(
   onSwipeDownProgress: (Float) -> Unit = {},
   onSwipeDownEnd: (Float, Float) -> Unit = { _, _ -> },
   onSwipeDownCancel: () -> Unit = {},
+  usePointTwoSpeedSteps: Boolean = false,
   onEvent: (PlayerEvent) -> Unit = {},
 ) {
   var containerHeight by remember { mutableIntStateOf(0) }
@@ -157,7 +161,7 @@ fun BigPlayerContent(
 
     PlayerProgress(id, progress, seekControls, onEvent)
     BasicPlayerControl(playPause, seekControls, id, currentChapter, onEvent)
-    AdvancedPlayerControl(advancedControl, onEvent)
+    AdvancedPlayerControl(advancedControl, onEvent, usePointTwoSpeedSteps)
 
     Spacer(modifier = Modifier.height(16.dp))
   }
@@ -273,31 +277,56 @@ fun BasicPlayerControl(
 }
 
 @Composable
-fun AdvancedPlayerControl(advancedControl: AdvancedControl, onEvent: (PlayerEvent) -> Unit) {
+fun AdvancedPlayerControl(
+  advancedControl: AdvancedControl,
+  onEvent: (PlayerEvent) -> Unit,
+  usePointTwoSpeedSteps: Boolean = false,
+) {
   Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-    SpeedSlider(advancedControl.speed, onEvent)
+    SpeedSlider(advancedControl.speed, onEvent, usePointTwoSpeedSteps)
     SleepTimer(advancedControl.sleepTimerLeft, onEvent)
   }
 }
 
+private val quarterSpeedOptions = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+
 @Composable
-fun SpeedSlider(speed: Float, onEvent: (PlayerEvent) -> Unit) {
+fun SpeedSlider(
+  speed: Float,
+  onEvent: (PlayerEvent) -> Unit,
+  usePointTwoSpeedSteps: Boolean = false,
+) {
+  val speedOptions =
+    if (usePointTwoSpeedSteps) EXPANDED_PLAYER_FINE_SPEED_OPTIONS else quarterSpeedOptions
+  var selectedSpeed by remember(speed, usePointTwoSpeedSteps) { mutableStateOf<Float?>(null) }
+  val speedLabel = stringResource(R.string.speed, (selectedSpeed ?: speed).toSpeedText())
+
+  fun nearestStop(value: Float): Float = speedOptions.minBy { abs(it - value) }
+
+  fun selectSpeed(choice: Float) {
+    selectedSpeed = choice
+    onEvent(PlayerEvent.ChangeSpeed(choice))
+  }
+
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    var sliderSpeed by remember(speed) { mutableFloatStateOf(speed) }
-
-    val speedText = remember(sliderSpeed) { sliderSpeed.toSpeedText() }
-
-    Text(text = stringResource(R.string.speed, speedText))
+    Text(text = speedLabel)
     Spacer(modifier = Modifier.height(4.dp))
 
-    Slider(
-      modifier = Modifier.width(150.dp),
-      value = sliderSpeed,
-      onValueChange = { sliderSpeed = it },
-      onValueChangeFinished = { onEvent(PlayerEvent.ChangeSpeed(sliderSpeed)) },
-      valueRange = 0.5f..2f,
-      steps = 5,
-    )
+    key(usePointTwoSpeedSteps) {
+      val sliderState =
+        rememberSliderState(
+          value = speed,
+          steps = speedOptions.size - 2,
+          trackRange = speedOptions.first()..speedOptions.last(),
+        )
+      sliderState.value = selectedSpeed ?: speed
+      Slider(
+        state = sliderState,
+        modifier = Modifier.width(150.dp),
+        onValueChange = { value -> selectedSpeed = nearestStop(value) },
+        onValueChangeFinished = { selectSpeed(selectedSpeed ?: nearestStop(sliderState.value)) },
+      )
+    }
   }
 }
 

@@ -22,6 +22,7 @@ import dev.halim.shelfdroid.core.prefs.SEEK_INTERVAL_OPTIONS
 import dev.halim.shelfdroid.core.ui.R
 import dev.halim.shelfdroid.core.ui.components.ChipDropdownMenu
 import dev.halim.shelfdroid.core.ui.components.LabelPosition
+import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
@@ -50,6 +51,7 @@ private fun SettingsPlayerContent(
   ) {
     SeekSection(uiState, onEvent, searchTargetId)
     ChapterSection(uiState, onEvent, searchTargetId)
+    SpeedSection(uiState, onEvent, searchTargetId)
   }
 }
 
@@ -156,6 +158,29 @@ private fun ChapterSection(
       onClick = { selected ->
         selected.toIntOrNull()?.let { onEvent(SettingsPlayerEvent.ChangeChapterTitleLine(it)) }
       },
+    )
+  }
+}
+
+@Composable
+private fun SpeedSection(
+  uiState: SettingsPlayerUiState,
+  onEvent: (SettingsPlayerEvent) -> Unit,
+  searchTargetId: String?,
+) {
+  TextTitleMedium(text = stringResource(R.string.speed_section))
+  val label = stringResource(R.string.use_point_two_speed_steps)
+  SettingsSearchTarget(
+    settingId = SettingsSearchSettingId.PLAYBACK_SPEED_STEP,
+    label = label,
+    targetSettingId = searchTargetId,
+  ) {
+    MySwitch(
+      modifier = Modifier.padding(start = 8.dp),
+      title = label,
+      checked = uiState.usePointTwoSpeedSteps,
+      contentDescription = label,
+      onCheckedChange = { onEvent(SettingsPlayerEvent.ChangeSpeedSteps(it)) },
     )
   }
 }

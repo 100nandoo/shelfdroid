@@ -2,6 +2,8 @@ package dev.halim.shelfdroid.core.playback
 
 val PLAYBACK_SPEED_PRESET_VALUES: List<Float> = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
+val EXPANDED_PLAYER_FINE_SPEED_OPTIONS: List<Float> = listOf(0.6f, 0.8f, 1f, 1.2f, 1.4f, 1.6f, 1.8f)
+
 val DEFAULT_PLAYBACK_SPEED_CYCLE: List<Float> = listOf(1f, 1.25f, 1.5f, 2f)
 
 fun normalizePlaybackSpeedCycle(speeds: List<Float>): List<Float> {
