@@ -1,8 +1,10 @@
 package dev.halim.shelfdroid.download.storage
 
 import android.content.Context
+import android.net.Uri
 import android.os.Environment
 import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
@@ -10,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.halim.shelfdroid.download.storage.book.BookDurableDownloadCatalog
 import dev.halim.shelfdroid.download.storage.podcast.PodcastDurableDownloadCatalog
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -25,6 +28,7 @@ import org.junit.runner.RunWith
 class DownloadFolderCleanupTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val storagePolicy = ReadableStoragePolicy()
+  private val sharedDownloadStorage = SharedDownloadStorage(context)
 
   @Test
   fun deleteBook_removesEmptyFolder() = runBlocking {
@@ -53,7 +57,8 @@ class DownloadFolderCleanupTest {
 
   @Test
   fun deleteEpisode_forReplacementKeepsEmptyFolder() = runBlocking {
-    val catalog = PodcastDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
+    val catalog =
+      PodcastDurableDownloadCatalog(context, storagePolicy, sharedDownloadStorage, Dispatchers.IO)
     val title = "Podcast ${UUID.randomUUID()}"
     val folder = downloadFolder(storagePolicy.podcastRelativePath(title))
     val filename = "episode.mp3"
@@ -69,7 +74,8 @@ class DownloadFolderCleanupTest {
   }
 
   private suspend fun withDownloadedBook(test: suspend (File, suspend () -> Boolean) -> Unit) {
-    val catalog = BookDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
+    val catalog =
+      BookDurableDownloadCatalog(context, storagePolicy, sharedDownloadStorage, Dispatchers.IO)
     val title = "Book ${UUID.randomUUID()}"
     val author = "ShelfDroid"
     val relativePath = storagePolicy.bookRelativePath(title, author)
@@ -90,7 +96,8 @@ class DownloadFolderCleanupTest {
 
   @Test
   fun deleteEpisode_removesFolderAfterLastEpisode() = runBlocking {
-    val catalog = PodcastDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
+    val catalog =
+      PodcastDurableDownloadCatalog(context, storagePolicy, sharedDownloadStorage, Dispatchers.IO)
     val title = "Podcast ${UUID.randomUUID()}"
     val folder = downloadFolder(storagePolicy.podcastRelativePath(title))
     val first = catalog.writeEpisode(title, "first.mp3") { it.write(0) }
@@ -112,6 +119,40 @@ class DownloadFolderCleanupTest {
     }
   }
 
+  @Test
+  fun writeEpisode_failedReplacementCanBeRetriedWithoutOrphanEntry() = runBlocking {
+    val catalog =
+      PodcastDurableDownloadCatalog(context, storagePolicy, sharedDownloadStorage, Dispatchers.IO)
+    val title = "Podcast ${UUID.randomUUID()}"
+    val filename = "episode.mp3"
+    val relativePath = storagePolicy.podcastRelativePath(title)
+    val folder = downloadFolder(relativePath)
+    val originalUri = catalog.writeEpisode(title, filename) { it.write(byteArrayOf(9)) }
+    var retryUri: Uri? = null
+
+    try {
+      var copyFailed = false
+      try {
+        catalog.writeEpisode(title, filename) { output ->
+          output.write(byteArrayOf(1, 2, 3))
+          throw IOException("Simulated copy failure")
+        }
+      } catch (_: IOException) {
+        copyFailed = true
+      }
+
+      assertTrue(copyFailed)
+      assertFalse(hasMediaStoreEntry(relativePath, filename))
+
+      retryUri = catalog.writeEpisode(title, filename) { it.write(byteArrayOf(4, 5, 6)) }
+      assertTrue(hasMediaStoreEntry(relativePath, filename))
+    } finally {
+      context.contentResolver.delete(originalUri, null, null)
+      retryUri?.let { context.contentResolver.delete(it, null, null) }
+      folder.delete()
+    }
+  }
+
   private suspend fun awaitIndexRemoval(folder: File) {
     withTimeout(3_000) {
       while (isIndexed(folder)) delay(50)
@@ -127,6 +168,21 @@ class DownloadFolderCleanupTest {
     return ParcelFileDescriptor.AutoCloseInputStream(result).bufferedReader().use {
       it.lineSequence().any { line -> line.substringAfter(" _data=") == folder.absolutePath }
     }
+  }
+
+  private fun hasMediaStoreEntry(relativePath: String, filename: String): Boolean {
+    val selection =
+      "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND " +
+        "${MediaStore.MediaColumns.DISPLAY_NAME}=?"
+    return context.contentResolver
+      .query(
+        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+        arrayOf(MediaStore.MediaColumns._ID),
+        selection,
+        arrayOf(relativePath, filename),
+        null,
+      )
+      ?.use { it.moveToFirst() } == true
   }
 
   @Suppress("DEPRECATION")

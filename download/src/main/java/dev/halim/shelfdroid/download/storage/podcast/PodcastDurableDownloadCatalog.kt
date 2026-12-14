@@ -1,16 +1,14 @@
 package dev.halim.shelfdroid.download.storage.podcast
 
 import android.content.ContentUris
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.halim.shelfdroid.download.storage.ReadableStoragePolicy
-import dev.halim.shelfdroid.download.storage.removeIfEmpty
+import dev.halim.shelfdroid.download.storage.SharedDownloadStorage
 import java.io.IOException
 import java.io.OutputStream
-import java.net.URLConnection
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
@@ -33,6 +31,7 @@ class PodcastDurableDownloadCatalog
 constructor(
   @ApplicationContext private val context: Context,
   private val readableStoragePolicy: ReadableStoragePolicy,
+  private val sharedDownloadStorage: SharedDownloadStorage,
   @Named("ioDispatcher") private val ioDispatcher: CoroutineDispatcher,
 ) {
   private val resolver = context.contentResolver
@@ -84,7 +83,9 @@ constructor(
         resolveEpisodeRelativePath(podcastTitle, filename) ?: return@withContext false
       val deleted = deleteEpisodeAtPath(relativePath, filename)
       if (deleted && removeEmptyFolder) {
-        readableStoragePolicy.podcastDownloadFolder(relativePath)?.removeIfEmpty(context)
+        sharedDownloadStorage.removeEmptyFolder(
+          readableStoragePolicy.podcastDownloadFolder(relativePath)
+        )
       }
       deleted
     }
@@ -117,40 +118,10 @@ constructor(
     resolveEpisodeRelativePath(podcastTitle, filename)?.let { relativePath ->
       deleteEpisodeAtPath(relativePath, filename)
     }
-
-    val values =
-      ContentValues().apply {
-        put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
-        put(
-          MediaStore.MediaColumns.RELATIVE_PATH,
-          readableStoragePolicy.podcastRelativePath(podcastTitle),
-        )
-        put(MediaStore.MediaColumns.IS_PENDING, 1)
-        URLConnection.guessContentTypeFromName(filename)?.let {
-          put(MediaStore.MediaColumns.MIME_TYPE, it)
-        }
-      }
-
-    val uri =
-      resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-        ?: throw IOException("Failed to create shared storage entry for $filename")
-
-    try {
-      resolver.openOutputStream(uri, "w")?.use(copyTo)
-        ?: throw IOException("Failed to open shared storage output stream for $filename")
-
-      resolver.update(
-        uri,
-        ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
-        null,
-        null,
-      )
-      bumpChanges()
-      return uri
-    } catch (error: Exception) {
-      resolver.delete(uri, null, null)
-      throw error
-    }
+    val relativePath = readableStoragePolicy.podcastRelativePath(podcastTitle)
+    val uri = sharedDownloadStorage.write(relativePath, filename, copyTo)
+    bumpChanges()
+    return uri
   }
 
   private fun bumpChanges() {

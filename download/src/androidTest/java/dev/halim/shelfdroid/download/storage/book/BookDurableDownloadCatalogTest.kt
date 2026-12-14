@@ -5,6 +5,7 @@ import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.halim.shelfdroid.download.storage.ReadableStoragePolicy
+import dev.halim.shelfdroid.download.storage.SharedDownloadStorage
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -18,7 +19,13 @@ class BookDurableDownloadCatalogTest {
   fun refresh_whenBookFileAppearsOutsideCatalog_rediscoversTrack() = runBlocking {
     val context = ApplicationProvider.getApplicationContext<android.content.Context>()
     val storagePolicy = ReadableStoragePolicy()
-    val catalog = BookDurableDownloadCatalog(context, storagePolicy, Dispatchers.IO)
+    val catalog =
+      BookDurableDownloadCatalog(
+        context,
+        storagePolicy,
+        SharedDownloadStorage(context),
+        Dispatchers.IO,
+      )
     val suffix = UUID.randomUUID().toString()
     val title = "Rediscovery $suffix"
     val author = "ShelfDroid"
