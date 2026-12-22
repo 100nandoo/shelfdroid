@@ -37,9 +37,12 @@ import dev.halim.shelfdroid.core.ui.components.MyAlertDialog
 import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
 import dev.halim.shelfdroid.core.ui.components.VisibilityUp
+import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.Defaults
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchDefinition
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
 
 @Composable
 fun SettingsScreen(
@@ -101,6 +104,28 @@ fun SettingsScreen(
     dismissText = null,
     onConfirm = { logoutErrorMessage = null },
     onDismiss = {},
+  )
+}
+
+internal fun displaySettingsSearchDefinitions(): List<SettingsSearchDefinition> {
+  val settingsAndDisplay = listOf(R.string.settings, R.string.display)
+  return listOf(
+    SettingsSearchDefinition(
+      id = SettingsSearchSettingId.DARK_MODE,
+      destination = SettingsSearchDestination.SETTINGS,
+      titleResourceId = R.string.dark_mode,
+      pathResourceIds = settingsAndDisplay,
+      keywords = "appearance theme night",
+      aliases = listOf("dark", "dark theme"),
+    ),
+    SettingsSearchDefinition(
+      id = SettingsSearchSettingId.DYNAMIC_THEME,
+      destination = SettingsSearchDestination.SETTINGS,
+      titleResourceId = R.string.dynamic_theme,
+      pathResourceIds = settingsAndDisplay,
+      keywords = "appearance wallpaper color",
+      aliases = listOf("dynamic colors", "wallpaper colors"),
+    ),
   )
 }
 

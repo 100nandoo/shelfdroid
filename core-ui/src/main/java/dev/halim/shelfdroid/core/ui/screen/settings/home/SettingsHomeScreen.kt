@@ -25,11 +25,94 @@ import dev.halim.shelfdroid.core.ui.components.LabelPosition
 import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
 import dev.halim.shelfdroid.core.ui.event.DisplayPrefsEvent
+import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
 import dev.halim.shelfdroid.core.ui.screen.settings.SettingsSublabel
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchDefinition
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchTarget
+
+internal fun homeSettingsSearchDefinitions(canDelete: Boolean): List<SettingsSearchDefinition> {
+  val settings = R.string.settings
+  val home = R.string.home_screen
+  val bookLibraryPath = listOf(settings, home, R.string.book_library)
+  val podcastLibraryPath = listOf(settings, home, R.string.podcast_library)
+  return buildList {
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.LIST_VIEW,
+        SettingsSearchDestination.HOME,
+        R.string.list_view,
+        listOf(settings, home),
+        keywords = "layout catalog books podcasts",
+        aliases = listOf("list layout"),
+      )
+    )
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.SHOW_ONLY_DOWNLOADED,
+        SettingsSearchDestination.HOME,
+        R.string.show_only_downloaded,
+        listOf(settings, home),
+        keywords = "offline filter downloads",
+        aliases = listOf("downloaded filter", "offline only"),
+      )
+    )
+    if (canDelete) {
+      add(
+        SettingsSearchDefinition(
+          SettingsSearchSettingId.PERMANENT_DELETE,
+          SettingsSearchDestination.HOME,
+          R.string.user_permanent_delete,
+          listOf(settings, home),
+          keywords = "delete books podcasts",
+          aliases = listOf("hard delete", "permanently delete"),
+        )
+      )
+    }
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.BOOK_SORT,
+        SettingsSearchDestination.HOME,
+        R.string.sort,
+        bookLibraryPath,
+        keywords = "books title author order",
+        aliases = listOf("book sorting", "sort books"),
+      )
+    )
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.BOOK_ORDER,
+        SettingsSearchDestination.HOME,
+        R.string.order,
+        bookLibraryPath,
+        keywords = "books ascending descending",
+        aliases = listOf("book sort order", "sort direction"),
+      )
+    )
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.PODCAST_SORT,
+        SettingsSearchDestination.HOME,
+        R.string.sort,
+        podcastLibraryPath,
+        keywords = "podcasts title author date",
+        aliases = listOf("podcast sorting", "sort podcasts"),
+      )
+    )
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.PODCAST_ORDER,
+        SettingsSearchDestination.HOME,
+        R.string.order,
+        podcastLibraryPath,
+        keywords = "podcasts ascending descending",
+        aliases = listOf("podcast sort order", "sort direction"),
+      )
+    )
+  }
+}
 
 @Composable
 fun SettingsHomeScreen(

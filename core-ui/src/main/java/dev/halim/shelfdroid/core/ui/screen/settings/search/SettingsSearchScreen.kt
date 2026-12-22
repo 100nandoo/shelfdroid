@@ -43,10 +43,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.halim.shelfdroid.core.ui.R
-import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
 import dev.halim.shelfdroid.core.ui.screen.settings.SettingsViewModel
+import dev.halim.shelfdroid.core.ui.screen.settings.displaySettingsSearchDefinitions
+import dev.halim.shelfdroid.core.ui.screen.settings.home.homeSettingsSearchDefinitions
+import dev.halim.shelfdroid.core.ui.screen.settings.notification.notificationSettingsSearchDefinitions
+import dev.halim.shelfdroid.core.ui.screen.settings.player.playerSettingsSearchDefinitions
+import dev.halim.shelfdroid.core.ui.screen.settings.podcast.podcastSettingsSearchDefinitions
+import dev.halim.shelfdroid.core.ui.screen.settingsplayback.playbackSettingsSearchDefinitions
 
 @Composable
 fun SettingsSearchScreen(
@@ -63,11 +68,16 @@ fun SettingsSearchScreen(
   val focusRequester = remember { FocusRequester() }
   val focusManager = LocalFocusManager.current
   val keyboardController = LocalSoftwareKeyboardController.current
-  val index =
-    rememberSettingsSearchIndex(
-      canAccessPodcastSettings = settingsUiState.canDelete,
-      canManagePodcastSettings = settingsUiState.canDelete && settingsUiState.isAdmin,
-    )
+  val entries =
+    remember(settingsUiState.canDelete, settingsUiState.isAdmin) {
+      displaySettingsSearchDefinitions() +
+        homeSettingsSearchDefinitions(settingsUiState.canDelete) +
+        playerSettingsSearchDefinitions() +
+        playbackSettingsSearchDefinitions() +
+        notificationSettingsSearchDefinitions() +
+        podcastSettingsSearchDefinitions(settingsUiState.canDelete, settingsUiState.isAdmin)
+    }
+  val index = rememberSettingsSearchIndex(entries)
   val results = remember(index, query) { index.search(query) }
   val searchTitle = stringResource(R.string.settings_search)
 
@@ -82,13 +92,7 @@ fun SettingsSearchScreen(
     onQueryChanged = { textFieldValue = it },
     onSearch = { keyboardController?.hide() },
     onSettingSelected = { entry ->
-      if (
-        canSelectSettingsSearchEntry(
-          entry = entry,
-          canAccessPodcastSettings = settingsUiState.canDelete,
-          canManagePodcastSettings = settingsUiState.isAdmin,
-        )
-      ) {
+      if (index.contains(entry.id)) {
         keyboardController?.hide()
         focusManager.clearFocus()
         onSettingSelected(entry)
@@ -182,20 +186,6 @@ private fun SettingsSearchScreenContent(
     )
   }
 }
-
-internal fun canSelectSettingsSearchEntry(
-  entry: SettingsSearchEntry,
-  canAccessPodcastSettings: Boolean,
-  canManagePodcastSettings: Boolean,
-): Boolean =
-  when (entry.id) {
-    SettingsSearchSettingId.PERMANENT_DELETE,
-    SettingsSearchSettingId.PODCAST_PERMANENT_DELETE,
-    SettingsSearchSettingId.AUTO_SELECT_FINISHED_EPISODES -> canAccessPodcastSettings
-    SettingsSearchSettingId.HIDE_DOWNLOADED_EPISODES ->
-      canAccessPodcastSettings && canManagePodcastSettings
-    else -> entry.destination != SettingsSearchDestination.PODCAST || canAccessPodcastSettings
-  }
 
 @Composable
 private fun SearchMessage(text: String, modifier: Modifier = Modifier) {

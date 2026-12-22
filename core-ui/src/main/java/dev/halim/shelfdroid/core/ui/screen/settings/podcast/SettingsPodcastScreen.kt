@@ -21,10 +21,53 @@ import dev.halim.shelfdroid.core.prefs.UserPrefs
 import dev.halim.shelfdroid.core.ui.R
 import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
+import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchDefinition
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchTarget
+
+internal fun podcastSettingsSearchDefinitions(
+  canDelete: Boolean,
+  isAdmin: Boolean,
+): List<SettingsSearchDefinition> = buildList {
+  val settingsAndPodcast = listOf(R.string.settings, R.string.podcast)
+  if (canDelete) {
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.PODCAST_PERMANENT_DELETE,
+        SettingsSearchDestination.PODCAST,
+        R.string.user_permanent_deletion,
+        settingsAndPodcast,
+        keywords = "delete episode hard",
+        aliases = listOf("permanently delete episodes"),
+      )
+    )
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.AUTO_SELECT_FINISHED_EPISODES,
+        SettingsSearchDestination.PODCAST,
+        R.string.auto_select_finished_episodes,
+        settingsAndPodcast,
+        keywords = "select completed played episodes",
+        aliases = listOf("select played episodes automatically"),
+      )
+    )
+  }
+  if (isAdmin) {
+    add(
+      SettingsSearchDefinition(
+        SettingsSearchSettingId.HIDE_DOWNLOADED_EPISODES,
+        SettingsSearchDestination.PODCAST,
+        R.string.hide_downloaded_episodes,
+        settingsAndPodcast,
+        keywords = "filter offline downloads",
+        aliases = listOf("hide offline episodes"),
+      )
+    )
+  }
+}
 
 @Composable
 fun SettingsPodcastScreen(

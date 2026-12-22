@@ -24,10 +24,59 @@ import dev.halim.shelfdroid.core.ui.components.ChipDropdownMenu
 import dev.halim.shelfdroid.core.ui.components.LabelPosition
 import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
+import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchDefinition
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchTarget
+
+internal fun playerSettingsSearchDefinitions(): List<SettingsSearchDefinition> {
+  val settings = R.string.settings
+  val player = R.string.player
+  return listOf(
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.SEEK_BACK_INTERVAL,
+      SettingsSearchDestination.PLAYER,
+      R.string.seek_back_interval,
+      listOf(settings, player, R.string.seek),
+      keywords = "rewind seconds time",
+      aliases = listOf("backward seek", "skip back"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.SEEK_FORWARD_INTERVAL,
+      SettingsSearchDestination.PLAYER,
+      R.string.seek_forward_interval,
+      listOf(settings, player, R.string.seek),
+      keywords = "forward seconds time",
+      aliases = listOf("skip forward", "fast forward"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.CHAPTER_TIME_DISPLAY,
+      SettingsSearchDestination.PLAYER,
+      R.string.chapter_time_display,
+      listOf(settings, player, R.string.chapter),
+      keywords = "duration timestamp format",
+      aliases = listOf("chapter time format", "time range"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.CHAPTER_TITLE_MAX_LINES,
+      SettingsSearchDestination.PLAYER,
+      R.string.chapter_title_max_lines,
+      listOf(settings, player, R.string.chapter),
+      keywords = "text rows lines",
+      aliases = listOf("chapter title lines", "chapter title length"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.PLAYBACK_SPEED_STEP,
+      SettingsSearchDestination.PLAYER,
+      R.string.use_point_two_speed_steps,
+      listOf(settings, player, R.string.speed_section),
+      keywords = "0.2 0.25 speed slider increment expanded player",
+      aliases = listOf("playback speed step", "speed increment"),
+    ),
+  )
+}
 
 @Composable
 fun SettingsPlayerScreen(

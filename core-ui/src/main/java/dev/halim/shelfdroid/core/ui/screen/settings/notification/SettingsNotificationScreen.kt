@@ -70,11 +70,102 @@ import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
 import dev.halim.shelfdroid.core.ui.components.VisibilityVertical
 import dev.halim.shelfdroid.core.ui.extensions.enableAlpha
 import dev.halim.shelfdroid.core.ui.extensions.toSpeedText
+import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchDefinition
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchTarget
 import dev.halim.shelfdroid.media.R as MediaR
+
+internal fun notificationSettingsSearchDefinitions(): List<SettingsSearchDefinition> {
+  val settings = R.string.settings
+  val notification = R.string.notification
+  val playbackSpeedPath = listOf(settings, notification, R.string.playback_speed)
+  val sleepTimerPath = listOf(settings, notification, R.string.sleep_timer)
+  return listOf(
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.NOTIFICATION_OPENING_SCREEN,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.media_notification_opening_screen,
+      listOf(settings, notification),
+      keywords = "tap opens app screen",
+      aliases = listOf("notification tap destination", "open app from notification"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.NOTIFICATION_PLAYER_PRESENTATION,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.media_notification_player_presentation,
+      listOf(settings, notification),
+      keywords = "tap player expanded mini",
+      aliases = listOf("notification player size", "mini player expanded player"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.SLEEP_TIMER_MODE,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.sleep_timer_notification_mode,
+      sleepTimerPath,
+      keywords = "toggle cycle cyclical repeat",
+      aliases = listOf("timer action", "sleep timer behavior"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.DEFAULT_SLEEP_TIMER,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.default_sleep_timer,
+      sleepTimerPath,
+      keywords = "duration minutes preset",
+      aliases = listOf("sleep timer duration", "timer preset"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.SLEEP_TIMER_CYCLE,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.sleep_timer_cycle,
+      sleepTimerPath,
+      keywords = "preset sequence order",
+      aliases = listOf("timer presets", "cycle timer durations"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.PLAYBACK_SPEED_MODE,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.playback_speed_notification_mode,
+      playbackSpeedPath,
+      keywords = "toggle cycle cyclical repeat",
+      aliases = listOf("speed action", "speed button behavior"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.PLAYBACK_SPEED_TARGET,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.playback_speed_toggle_target,
+      playbackSpeedPath,
+      keywords = "target speed multiplier",
+      aliases = listOf("toggle playback speed", "speed toggle value"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.PLAYBACK_SPEED_CYCLE,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.playback_speed_cycle,
+      playbackSpeedPath,
+      keywords = "preset sequence order",
+      aliases = listOf("speed presets", "cycle playback speeds"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.NOTIFICATION_ACTION_ONE,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.media_notification_button_1,
+      listOf(settings, notification, R.string.media_notification_buttons),
+      keywords = "first action control",
+      aliases = listOf("notification button one"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.NOTIFICATION_ACTION_TWO,
+      SettingsSearchDestination.NOTIFICATION,
+      R.string.media_notification_button_2,
+      listOf(settings, notification, R.string.media_notification_buttons),
+      keywords = "second action control",
+      aliases = listOf("notification button two"),
+    ),
+  )
+}
 
 @Composable
 fun SettingsNotificationScreen(

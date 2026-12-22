@@ -19,11 +19,68 @@ import dev.halim.shelfdroid.core.data.screen.settingsplayback.SettingsPlaybackUi
 import dev.halim.shelfdroid.core.ui.R
 import dev.halim.shelfdroid.core.ui.components.MySwitch
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
+import dev.halim.shelfdroid.core.ui.navigation.SettingsSearchDestination
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
 import dev.halim.shelfdroid.core.ui.screen.settings.SettingsSublabel
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchDefinition
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
 import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchTarget
+
+internal fun playbackSettingsSearchDefinitions(): List<SettingsSearchDefinition> {
+  val settings = R.string.settings
+  val playback = R.string.playback
+  return listOf(
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.KEEP_SPEED_BETWEEN_TYPES,
+      SettingsSearchDestination.PLAYBACK,
+      R.string.keep_playback_speed,
+      listOf(settings, playback, R.string.when_switching_between_book_and_podcast),
+      keywords = "remember retain speed",
+      aliases = listOf("keep speed"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.KEEP_TIMER_BETWEEN_TYPES,
+      SettingsSearchDestination.PLAYBACK,
+      R.string.keep_sleep_timer,
+      listOf(settings, playback, R.string.when_switching_between_book_and_podcast),
+      keywords = "remember retain timer",
+      aliases = listOf("keep timer", "preserve sleep timer"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.KEEP_SPEED_BETWEEN_EPISODES,
+      SettingsSearchDestination.PLAYBACK,
+      R.string.keep_playback_speed,
+      listOf(settings, playback, R.string.when_switching_between_podcast_episodes),
+      keywords = "remember retain speed podcast episode",
+      aliases = listOf("keep episode speed"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.KEEP_TIMER_BETWEEN_EPISODES,
+      SettingsSearchDestination.PLAYBACK,
+      R.string.keep_sleep_timer,
+      listOf(settings, playback, R.string.when_switching_between_podcast_episodes),
+      keywords = "remember retain timer podcast episode",
+      aliases = listOf("keep episode timer"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.KEEP_SPEED_BETWEEN_BOOKS,
+      SettingsSearchDestination.PLAYBACK,
+      R.string.keep_playback_speed,
+      listOf(settings, playback, R.string.when_switching_between_books),
+      keywords = "remember retain speed audiobook",
+      aliases = listOf("keep book speed"),
+    ),
+    SettingsSearchDefinition(
+      SettingsSearchSettingId.KEEP_TIMER_BETWEEN_BOOKS,
+      SettingsSearchDestination.PLAYBACK,
+      R.string.keep_sleep_timer,
+      listOf(settings, playback, R.string.when_switching_between_books),
+      keywords = "remember retain timer audiobook",
+      aliases = listOf("keep book timer"),
+    ),
+  )
+}
 
 @Composable
 fun SettingsPlaybackScreen(
