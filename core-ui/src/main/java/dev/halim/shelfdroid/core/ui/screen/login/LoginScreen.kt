@@ -1,6 +1,7 @@
 package dev.halim.shelfdroid.core.ui.screen.login
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,6 +41,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -236,18 +239,40 @@ fun LoginScreenContent(
         onNext = { focusManager.moveFocus(FocusDirection.Next) },
       )
 
-      MySwitch(
-        title = stringResource(R.string.trust_user_certificates),
-        checked = trustUserCertificates,
-        contentDescription = stringResource(R.string.trust_user_certificates),
-        onCheckedChange = onTrustUserCertificatesChange,
-      )
-
-      Text(
-        text = stringResource(R.string.trust_user_certificates_explanation),
-        modifier = Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodySmall,
-      )
+      var advancedExpanded by remember { mutableStateOf(false) }
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable { advancedExpanded = !advancedExpanded }
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(text = stringResource(R.string.advanced), style = MaterialTheme.typography.titleSmall)
+        Icon(
+          painter =
+            painterResource(
+              if (advancedExpanded) R.drawable.keyboard_arrow_up else R.drawable.keyboard_arrow_down
+            ),
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+      AnimatedVisibility(visible = advancedExpanded) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          MySwitch(
+            title = stringResource(R.string.trust_user_certificates),
+            checked = trustUserCertificates,
+            contentDescription = stringResource(R.string.trust_user_certificates),
+            onCheckedChange = onTrustUserCertificatesChange,
+          )
+          Text(
+            text = stringResource(R.string.trust_user_certificates_explanation),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall,
+          )
+        }
+      }
 
       Spacer(modifier = Modifier.height(8.dp))
 
