@@ -29,8 +29,8 @@ class UserCertificateTrustManagerTest {
           -----END CERTIFICATE-----
           """
             .trimIndent()
-            .toByteArray(),
-        ),
+            .toByteArray()
+        )
       ) as X509Certificate
 
   private fun storeWithUserCertificate(): KeyStore =
