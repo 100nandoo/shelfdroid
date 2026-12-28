@@ -47,8 +47,10 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.androidx.datastore)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.mockito)
   testImplementation(libs.retrofit.kotlinx.serialization)
   testImplementation(libs.retrofit.result)
+  testImplementation(libs.sqldelight.sqlite.driver)
 
   androidTestImplementation(libs.androidx.test.core)
   androidTestImplementation(libs.androidx.test.ext.junit)

@@ -8,6 +8,10 @@ plugins {
 
 android {
   namespace = "${libs.versions.namespace.get()}.download"
+
+  testOptions {
+    unitTests.all { it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED") }
+  }
 }
 
 dependencies {
@@ -27,6 +31,8 @@ dependencies {
   implementation(libs.androidx.media3.exoplayer)
 
   testImplementation(libs.junit)
+  testImplementation(libs.mockito)
+  testImplementation(libs.robolectric)
   androidTestImplementation(libs.androidx.test.core)
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.test.runner)

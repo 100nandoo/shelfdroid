@@ -64,7 +64,22 @@ class LibraryItemCatalogMigrationTest {
   }
 
   @Test
-  fun openingLegacyDatabaseRemovesPodcastPayloadAndDestructivelyRebuildsCatalog() {
+  fun openingLegacyDatabaseRebuildsCatalogAndPreservesListeningProgress() {
+    val bookProgress =
+      ProgressEntity("book-progress", "book-1", null, "book", 0.25, 100.0, 25.0, 0, 10)
+    val episodeProgress =
+      ProgressEntity(
+        "episode-progress",
+        "podcast-1",
+        "episode-1",
+        "podcastEpisode",
+        1.0,
+        90.0,
+        90.0,
+        1,
+        20,
+      )
+
     context.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null).use { database ->
       database.execSQL(
         """
@@ -138,24 +153,18 @@ class LibraryItemCatalogMigrationTest {
       database.execSQL(
         "INSERT INTO LibraryEntity(id, name, folders, isBookLibrary) VALUES ('library-1', 'Books', '[]', 1)"
       )
+      createLegacyProgress(database, listOf(bookProgress, episodeProgress))
       database.version = 2
     }
 
     AndroidSqliteDriver(MyDatabase.Schema, context, databaseName).use { driver ->
-      LibraryItemEntityQueries(driver).libraryItemCatalog().executeAsList()
-    }
-
-    context.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null).use { database ->
       assertEquals(
-        emptyList<String>(),
-        database.rawQuery("SELECT id FROM LibraryItemEntity", null).use { cursor ->
-          buildList {
-            while (cursor.moveToNext()) {
-              add(cursor.getString(0))
-            }
-          }
-        },
+        emptyList<LibraryItemCatalog>(),
+        LibraryItemEntityQueries(driver).libraryItemCatalog().executeAsList(),
       )
+      val progress = ProgressEntityQueries(driver)
+      assertEquals(bookProgress, progress.bookById("book-1").executeAsOne())
+      assertEquals(episodeProgress, progress.episodeById("episode-1").executeAsOne())
     }
   }
 
@@ -328,6 +337,47 @@ class LibraryItemCatalogMigrationTest {
       assertEquals(
         emptyList<PodcastEpisodeEntity>(),
         PodcastEpisodeEntityQueries(driver).byLibraryItemId("podcast-1").executeAsList(),
+      )
+    }
+  }
+
+  private fun createLegacyProgress(database: SQLiteDatabase, progress: List<ProgressEntity>) {
+    database.execSQL(
+      """
+      CREATE TABLE ProgressEntity (
+        id TEXT NOT NULL,
+        libraryItemId TEXT NOT NULL DEFAULT '',
+        episodeId TEXT,
+        mediaItemType TEXT NOT NULL DEFAULT '',
+        progress REAL NOT NULL,
+        duration REAL NOT NULL,
+        currentTime REAL NOT NULL,
+        isFinished INTEGER NOT NULL DEFAULT 0,
+        lastUpdate INTEGER NOT NULL,
+        PRIMARY KEY (libraryItemId, episodeId)
+      )
+      """
+        .trimIndent()
+    )
+    progress.forEach { row ->
+      database.execSQL(
+        """
+        INSERT INTO ProgressEntity
+          (id, libraryItemId, episodeId, mediaItemType, progress, duration, currentTime, isFinished, lastUpdate)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+          .trimIndent(),
+        arrayOf<Any?>(
+          row.id,
+          row.libraryItemId,
+          row.episodeId,
+          row.mediaItemType,
+          row.progress,
+          row.duration,
+          row.currentTime,
+          row.isFinished,
+          row.lastUpdate,
+        ),
       )
     }
   }
