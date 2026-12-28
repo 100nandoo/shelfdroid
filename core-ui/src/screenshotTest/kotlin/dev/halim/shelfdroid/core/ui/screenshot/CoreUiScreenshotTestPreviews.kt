@@ -16,7 +16,9 @@ import com.android.tools.screenshot.PreviewTest
 import dev.halim.shelfdroid.core.PlayPauseControlState
 import dev.halim.shelfdroid.core.PlaybackProgress
 import dev.halim.shelfdroid.core.SeekControlsState
+import dev.halim.shelfdroid.core.data.GenericState
 import dev.halim.shelfdroid.core.data.screen.home.HomeCatalogState
+import dev.halim.shelfdroid.core.data.screen.podcast.PodcastUiState
 import dev.halim.shelfdroid.core.prefs.DisplayPrefs
 import dev.halim.shelfdroid.core.prefs.Prefs
 import dev.halim.shelfdroid.core.prefs.UserPrefs
@@ -37,6 +39,16 @@ import dev.halim.shelfdroid.core.ui.screen.episode.EpisodeScreenContent
 import dev.halim.shelfdroid.core.ui.screen.home.HomeScreenContent
 import dev.halim.shelfdroid.core.ui.screen.login.LoginScreenContent
 import dev.halim.shelfdroid.core.ui.screen.podcast.PodcastScreenContent
+
+private val podcastEpisodeListState =
+  PodcastUiState(
+    state = GenericState.Success,
+    title = Defaults.TITLE,
+    author = Defaults.AUTHOR_NAME,
+    description = Defaults.DESCRIPTION,
+    episodes = Defaults.EPISODES,
+    canDeleteEpisode = true,
+  )
 
 @PreviewTest
 @ShelfDroidPreview
@@ -74,8 +86,25 @@ fun BookScreenScreenshot() {
 @PreviewTest
 @ShelfDroidPreview
 @Composable
-fun PodcastScreenScreenshot() {
-  AnimatedPreviewWrapper(dynamicColor = false) { PodcastScreenContent() }
+fun PodcastEpisodeListListeningScreenshot() {
+  AnimatedPreviewWrapper(dynamicColor = false) {
+    PodcastScreenContent(uiState = podcastEpisodeListState)
+  }
+}
+
+@PreviewTest
+@ShelfDroidPreview
+@Composable
+fun PodcastEpisodeListSelectionScreenshot() {
+  AnimatedPreviewWrapper(dynamicColor = false) {
+    PodcastScreenContent(
+      uiState =
+        podcastEpisodeListState.copy(
+          isSelectionMode = true,
+          selectedEpisodeIds = setOf("2", "5"),
+        )
+    )
+  }
 }
 
 @PreviewTest

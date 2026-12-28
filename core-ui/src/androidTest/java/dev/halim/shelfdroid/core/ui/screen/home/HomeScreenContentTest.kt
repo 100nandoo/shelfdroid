@@ -6,10 +6,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.halim.shelfdroid.core.data.screen.home.BookUiState
 import dev.halim.shelfdroid.core.data.screen.home.HomeCatalogState
@@ -19,6 +22,7 @@ import dev.halim.shelfdroid.core.data.screen.home.LibraryUiState
 import dev.halim.shelfdroid.core.data.screen.home.PodcastUiState
 import dev.halim.shelfdroid.core.prefs.BookSort
 import dev.halim.shelfdroid.core.prefs.DisplayPrefs
+import dev.halim.shelfdroid.core.prefs.Filter
 import dev.halim.shelfdroid.core.prefs.PodcastSort
 import dev.halim.shelfdroid.core.prefs.Prefs
 import dev.halim.shelfdroid.core.prefs.SortOrder
@@ -157,6 +161,50 @@ class HomeScreenContentTest {
     }
 
     composeRule.onNodeWithText("Unable to load library data. Please try again.").assertIsDisplayed()
+  }
+
+  @Test
+  fun downloadedChip_usesSavedDefaultAndTogglesWithoutChangingPrefs() {
+    val state =
+      homeUiState(
+        prefs = Prefs(displayPrefs = DisplayPrefs(filter = Filter.Downloaded)),
+        librariesUiState =
+          listOf(
+            LibraryUiState(
+              id = "books",
+              name = "Books",
+              books =
+                listOf(
+                  BookUiState(id = "downloaded", title = "Offline book", isDownloaded = true),
+                  BookUiState(id = "streaming", title = "Streaming book"),
+                ),
+            )
+          ),
+      )
+    val events = mutableListOf<HomeEvent>()
+
+    composeRule.setContent {
+      AnimatedPreviewWrapper {
+        HomeScreenContent(
+          libraryCount = 2,
+          pagerState = rememberPagerState { 2 },
+          uiState = state,
+          onEvent = { events.add(it) },
+        )
+      }
+    }
+
+    val chip = composeRule.onNodeWithText("Downloaded")
+    chip.assertIsSelected()
+    composeRule.onNodeWithText("Offline book").assertIsDisplayed()
+    composeRule.onNodeWithText("Streaming book").assertDoesNotExist()
+
+    chip.performClick().assertIsNotSelected()
+    composeRule.onNodeWithText("Streaming book").assertIsDisplayed()
+
+    chip.performClick().assertIsSelected()
+    composeRule.onNodeWithText("Streaming book").assertDoesNotExist()
+    composeRule.runOnIdle { assertEquals(emptyList<HomeEvent>(), events) }
   }
 
   @Test

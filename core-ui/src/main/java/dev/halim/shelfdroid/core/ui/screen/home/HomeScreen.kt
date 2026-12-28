@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -18,7 +19,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -280,6 +284,7 @@ fun LibraryHeader(
   onPodcastSortOrderChange: (String) -> Unit,
   onRefresh: () -> Unit,
   onSearchClicked: (String) -> Unit,
+  onDownloadedClick: () -> Unit,
 ) {
   val scope = rememberCoroutineScope()
 
@@ -297,34 +302,55 @@ fun LibraryHeader(
     onPodcastSortOrderChange,
   )
 
-  Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-    Text(
-      text = name,
-      Modifier.padding(horizontal = 8.dp).weight(1f),
-      style = MaterialTheme.typography.titleLarge,
-      textAlign = TextAlign.Start,
+  val downloaded = prefs.displayPrefs.filter.isDownloaded()
+  Column(Modifier.fillMaxWidth()) {
+    FilterChip(
+      modifier = Modifier.padding(horizontal = 16.dp),
+      selected = downloaded,
+      onClick = onDownloadedClick,
+      label = { Text(stringResource(R.string.downloaded)) },
+      leadingIcon =
+        if (downloaded) {
+          {
+            Icon(
+              painter = painterResource(R.drawable.check),
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+          }
+        } else {
+          null
+        },
     )
-    if (showAddPodcast) {
+    Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = name,
+        Modifier.padding(horizontal = 8.dp).weight(1f),
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Start,
+      )
+      if (showAddPodcast) {
+        MyIconButton(
+          painter = painterResource(R.drawable.add),
+          contentDescription = stringResource(R.string.add_podcast),
+          onClick = { onSearchClicked(id) },
+          size = 48,
+        )
+      }
       MyIconButton(
-        painter = painterResource(R.drawable.add),
-        contentDescription = stringResource(R.string.add_podcast),
-        onClick = { onSearchClicked(id) },
+        painter = painterResource(R.drawable.sort),
+        contentDescription = stringResource(R.string.sort_and_filter),
+        onClick = { scope.launch { displayPrefsSheetState.show() } },
+        size = 48,
+      )
+
+      MyIconButton(
+        painter = painterResource(R.drawable.refresh),
+        contentDescription = stringResource(R.string.refresh),
+        onClick = onRefresh,
         size = 48,
       )
     }
-    MyIconButton(
-      painter = painterResource(R.drawable.sort),
-      contentDescription = stringResource(R.string.sort_and_filter),
-      onClick = { scope.launch { displayPrefsSheetState.show() } },
-      size = 48,
-    )
-
-    MyIconButton(
-      painter = painterResource(R.drawable.refresh),
-      contentDescription = stringResource(R.string.refresh),
-      onClick = onRefresh,
-      size = 48,
-    )
   }
 }
 
@@ -350,7 +376,9 @@ fun LibraryContent(
   onEditItemClicked: (String) -> Unit = {},
 ) {
   val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = 0)
-  val displayPrefs = prefs.displayPrefs
+  val savedFilter = prefs.displayPrefs.filter
+  var quickFilter by rememberSaveable(id, savedFilter) { mutableStateOf<Filter?>(null) }
+  val displayPrefs = prefs.displayPrefs.copy(filter = quickFilter ?: savedFilter)
   val unknownDuration = stringResource(R.string.unknown_duration)
   val listView = displayPrefs.listView
   val columnCount = remember(listView) { if (listView) 1 else 3 }
@@ -413,14 +441,18 @@ fun LibraryContent(
         id = id,
         name = name,
         isBookLibrary = isBookLibrary,
-        prefs = prefs,
-        onFilterChange = onFilterChange,
+        prefs = prefs.copy(displayPrefs = displayPrefs),
+        onFilterChange = {
+          quickFilter = null
+          onFilterChange(it)
+        },
         onBookSortChange = onBookSortChange,
         onPodcastSortChange = onPodcastSortChange,
         onSortOrderChange = onSortOrderChange,
         onPodcastSortOrderChange = onPodcastSortOrderChange,
         onRefresh = onRefresh,
         onSearchClicked = onSearchClicked,
+        onDownloadedClick = { quickFilter = displayPrefs.filter.toggleDownloaded() },
       )
     }
     if (showDownloadedEmptyState) {
@@ -448,10 +480,7 @@ fun LibraryContent(
       }
     }
     items(items = processedPodcasts, key = { it.id }) { podcast ->
-      val count =
-        remember(isDownloaded) {
-          if (isDownloaded) podcast.unfinishedAndDownloadCount else podcast.unfinishedCount
-        }
+      val count = if (isDownloaded) podcast.unfinishedAndDownloadCount else podcast.unfinishedCount
       HomeItem(
         listView = listView,
         id = podcast.id,
