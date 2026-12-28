@@ -87,7 +87,7 @@ private fun SnackbarHandling(
 }
 
 @Composable
-private fun ChangePasswordContent(
+internal fun ChangePasswordContent(
   uiState: ChangePasswordUiState = ChangePasswordUiState(),
   onEvent: (ChangePasswordEvent) -> Unit = {},
 ) {

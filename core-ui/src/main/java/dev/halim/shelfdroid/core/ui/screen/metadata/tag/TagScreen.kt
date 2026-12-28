@@ -78,7 +78,7 @@ private fun TagSnackbar(
 }
 
 @Composable
-private fun TagContent(
+internal fun TagContent(
   uiState: TagUiState,
   onEvent: (TagEvent) -> Unit,
 ) {

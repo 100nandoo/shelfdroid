@@ -75,7 +75,7 @@ fun UserSettingsScreen(
 }
 
 @Composable
-private fun UserSettingsContent(
+internal fun UserSettingsContent(
   uiState: UserSettingsUiState = UserSettingsUiState(),
   onEvent: (UserSettingsEvent) -> Unit = {},
   onUserClicked: (NavEditUser) -> Unit = {},

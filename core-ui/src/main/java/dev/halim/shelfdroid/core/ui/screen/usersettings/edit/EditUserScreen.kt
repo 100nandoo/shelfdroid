@@ -76,7 +76,7 @@ fun EditUserScreen(
 }
 
 @Composable
-private fun EditUserContent(
+internal fun EditUserContent(
   uiState: EditUserUiState = EditUserUiState(),
   changePassword: () -> Unit = {},
   onEvent: (EditUserEvent) -> Unit = {},

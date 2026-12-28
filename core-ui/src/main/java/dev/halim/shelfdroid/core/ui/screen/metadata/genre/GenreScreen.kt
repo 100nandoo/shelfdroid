@@ -86,7 +86,7 @@ private fun GenreSnackbar(
 }
 
 @Composable
-private fun GenreContent(
+internal fun GenreContent(
   uiState: GenreUiState,
   onEvent: (GenreEvent) -> Unit,
 ) {

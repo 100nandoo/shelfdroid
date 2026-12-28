@@ -67,7 +67,7 @@ fun SearchPodcastScreen(
 }
 
 @Composable
-private fun SearchPodcastScreenContent(
+internal fun SearchPodcastScreenContent(
   onEvent: (SearchPodcastEvent) -> Unit = {},
   uiState: SearchPodcastUiState,
   onItemClicked: (PodcastSourceFeedNavPayload) -> Unit = { _ -> },

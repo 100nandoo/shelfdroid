@@ -99,7 +99,7 @@ fun NotificationRuleEditorScreen(
 }
 
 @Composable
-private fun NotificationRuleEditorContent(
+internal fun NotificationRuleEditorContent(
   uiState: AppriseNotificationSettingsUiState,
   form: NotificationRuleForm,
   onFormChange: ((NotificationRuleForm) -> NotificationRuleForm) -> Unit,

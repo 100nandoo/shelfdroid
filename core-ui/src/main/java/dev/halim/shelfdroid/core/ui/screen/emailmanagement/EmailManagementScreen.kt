@@ -89,7 +89,7 @@ fun EmailManagementScreen(
 }
 
 @Composable
-private fun EmailManagementContent(
+internal fun EmailManagementContent(
   uiState: EmailManagementUiState = EmailManagementUiState(),
   onEvent: (EmailManagementEvent) -> Unit = {},
 ) {

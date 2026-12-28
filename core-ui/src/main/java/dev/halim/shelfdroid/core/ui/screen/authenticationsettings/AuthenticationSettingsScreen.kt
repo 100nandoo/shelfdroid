@@ -871,7 +871,7 @@ private fun AuthenticationSettingsOpenIdOnlyPreview() {
   }
 }
 
-private fun authenticationPreviewSettings(): AuthenticationSettingsSummary =
+internal fun authenticationPreviewSettings(): AuthenticationSettingsSummary =
   AuthenticationSettingsSummary(
     customMessageEnabled = true,
     customMessage = "<p>Welcome to ShelfDroid</p>",
@@ -891,7 +891,7 @@ private fun authenticationPreviewSettings(): AuthenticationSettingsSummary =
       ),
   )
 
-private fun authenticationPreviewUiState(
+internal fun authenticationPreviewUiState(
   saved: AuthenticationSettingsSummary,
   draft: AuthenticationSettingsSummary = saved,
   apiState: AuthenticationSettingsApiState = AuthenticationSettingsApiState.Idle,

@@ -66,7 +66,7 @@ fun EditEpisodeScreen(
 }
 
 @Composable
-private fun EditEpisodeScreenStateContent(
+internal fun EditEpisodeScreenStateContent(
   uiState: EditEpisodeUiState,
   snackbarHostState: SnackbarHostState,
   onEvent: (EditEpisodeEvent) -> Unit,

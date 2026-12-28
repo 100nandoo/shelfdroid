@@ -63,7 +63,7 @@ fun ApiKeysScreen(
 }
 
 @Composable
-private fun ApiKeysContent(
+internal fun ApiKeysContent(
   uiState: ApiKeysUiState = ApiKeysUiState(),
   onEvent: (ApiKeysEvent) -> Unit = {},
   onEditClicked: (NavEditApiKeys) -> Unit = {},

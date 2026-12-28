@@ -51,7 +51,7 @@ fun ServerSettingsScreen(
 }
 
 @Composable
-private fun ServerSettingsContent(
+internal fun ServerSettingsContent(
   uiState: ServerSettingsUiState = ServerSettingsUiState(),
   onEvent: (ServerSettingsEvent) -> Unit = {},
 ) {

@@ -79,7 +79,7 @@ fun SettingsPodcastScreen(
 }
 
 @Composable
-private fun SettingsPodcastScreenContent(
+internal fun SettingsPodcastScreenContent(
   uiState: SettingsPodcastUiState = SettingsPodcastUiState(),
   onEvent: (SettingsPodcastEvent) -> Unit = {},
   searchTargetId: String? = null,

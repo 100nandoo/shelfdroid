@@ -89,7 +89,7 @@ fun SettingsPlayerScreen(
 }
 
 @Composable
-private fun SettingsPlayerContent(
+internal fun SettingsPlayerContent(
   uiState: SettingsPlayerUiState = SettingsPlayerUiState(),
   searchTargetId: String? = null,
   onEvent: (SettingsPlayerEvent) -> Unit = {},

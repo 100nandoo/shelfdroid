@@ -94,7 +94,10 @@ fun EditItemScreen(
 }
 
 @Composable
-private fun EditItemScreenStateContent(uiState: EditItemUiState, onEvent: (EditItemEvent) -> Unit) {
+internal fun EditItemScreenStateContent(
+  uiState: EditItemUiState,
+  onEvent: (EditItemEvent) -> Unit,
+) {
   when (val state = uiState.state) {
     GenericState.Loading,
     GenericState.Idle -> {

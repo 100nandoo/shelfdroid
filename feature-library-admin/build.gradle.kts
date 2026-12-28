@@ -1,5 +1,6 @@
 plugins {
   alias(libs.plugins.android.library)
+  alias(libs.plugins.compose.screenshot)
   id("shelfdroid.android-compile")
   id("shelfdroid.android-test-runner")
   alias(libs.plugins.compose.compiler)
@@ -9,6 +10,8 @@ plugins {
 
 android {
   namespace = "${libs.versions.namespace.get()}.feature.library.admin"
+
+  experimentalProperties["android.experimental.enableScreenshotTest"] = true
 
   buildFeatures {
     compose = true
@@ -24,6 +27,7 @@ dependencies {
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
   androidTestImplementation(composeBom)
+  screenshotTestImplementation(libs.screenshot.validation.api)
 
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.tooling.preview)

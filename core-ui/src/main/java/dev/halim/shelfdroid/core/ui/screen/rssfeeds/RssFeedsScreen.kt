@@ -147,7 +147,7 @@ fun RssFeedsScreen(
 }
 
 @Composable
-private fun RssFeedsContent(
+internal fun RssFeedsContent(
   uiState: RssFeedsUiState = RssFeedsUiState(),
   onFeedClicked: (RssFeedsUiState.RssFeedUi) -> Unit = {},
   onCloseClicked: (RssFeedsUiState.RssFeedUi) -> Unit = {},

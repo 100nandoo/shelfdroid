@@ -88,7 +88,7 @@ private fun UserInfoScreenStateContent(uiState: UserInfoUiState) {
 }
 
 @Composable
-private fun UserInfoContent(uiState: UserInfoUiState = UserInfoUiState()) {
+internal fun UserInfoContent(uiState: UserInfoUiState = UserInfoUiState()) {
   val startPadding = Modifier.padding(start = 16.dp)
   val endPadding = Modifier.padding(end = 16.dp)
   LazyVerticalGrid(

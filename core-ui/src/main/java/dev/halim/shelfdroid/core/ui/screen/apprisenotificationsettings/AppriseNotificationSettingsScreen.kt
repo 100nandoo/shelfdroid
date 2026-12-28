@@ -83,7 +83,7 @@ fun AppriseNotificationSettingsScreen(
 }
 
 @Composable
-private fun AppriseNotificationSettingsContent(
+internal fun AppriseNotificationSettingsContent(
   uiState: AppriseNotificationSettingsUiState = AppriseNotificationSettingsUiState(),
   onEvent: (AppriseNotificationSettingsEvent) -> Unit = {},
   onCreateRule: (NavEditAppriseNotificationRule) -> Unit = {},

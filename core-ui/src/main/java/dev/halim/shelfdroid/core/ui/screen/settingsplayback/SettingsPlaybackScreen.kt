@@ -93,7 +93,7 @@ fun SettingsPlaybackScreen(
 }
 
 @Composable
-private fun SettingsPlaybackContent(
+internal fun SettingsPlaybackContent(
   uiState: SettingsPlaybackUiState = SettingsPlaybackUiState(),
   searchTargetId: String? = null,
   onEvent: (SettingsPlaybackEvent) -> Unit = {},

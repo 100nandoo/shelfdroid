@@ -102,7 +102,7 @@ fun SettingsSearchScreen(
 }
 
 @Composable
-private fun SettingsSearchScreenContent(
+internal fun SettingsSearchScreenContent(
   textFieldValue: TextFieldValue,
   results: List<SettingsSearchEntry>,
   searchTitle: String,

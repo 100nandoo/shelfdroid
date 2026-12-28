@@ -16,6 +16,10 @@ import com.android.tools.screenshot.PreviewTest
 import dev.halim.shelfdroid.core.PlayPauseControlState
 import dev.halim.shelfdroid.core.PlaybackProgress
 import dev.halim.shelfdroid.core.SeekControlsState
+import dev.halim.shelfdroid.core.data.screen.home.HomeCatalogState
+import dev.halim.shelfdroid.core.prefs.DisplayPrefs
+import dev.halim.shelfdroid.core.prefs.Prefs
+import dev.halim.shelfdroid.core.prefs.UserPrefs
 import dev.halim.shelfdroid.core.ui.R
 import dev.halim.shelfdroid.core.ui.components.CoverNoAnimation
 import dev.halim.shelfdroid.core.ui.components.MyAlertDialogWithCheckbox
@@ -38,19 +42,25 @@ import dev.halim.shelfdroid.core.ui.screen.podcast.PodcastScreenContent
 @ShelfDroidPreview
 @Composable
 fun HomeScreenGridScreenshot() {
-  val pagerState = rememberPagerState(initialPage = 1, pageCount = { 2 })
-  AnimatedPreviewWrapper(dynamicColor = false) {
-    HomeScreenContent(pagerState = pagerState, uiState = Defaults.HOME_UI_STATE)
-  }
+  HomeBooksPreview(listView = false)
 }
 
 @PreviewTest
 @ShelfDroidPreview
 @Composable
 fun HomeScreenListScreenshot() {
-  val pagerState = rememberPagerState(initialPage = 1, pageCount = { 2 })
+  HomeBooksPreview(listView = true)
+}
+
+@PreviewTest
+@ShelfDroidPreview
+@Composable
+fun HomeMiscScreenScreenshot() {
+  val uiState = Defaults.HOME_UI_STATE.copy(prefs = Prefs(userPrefs = UserPrefs(isAdmin = true)))
+  val libraryCount = uiState.librariesUiState.size + 1
+  val pagerState = rememberPagerState(initialPage = libraryCount - 1, pageCount = { libraryCount })
   AnimatedPreviewWrapper(dynamicColor = false) {
-    HomeScreenContent(pagerState = pagerState, uiState = Defaults.HOME_UI_STATE_LIST)
+    HomeScreenContent(libraryCount = libraryCount, pagerState = pagerState, uiState = uiState)
   }
 }
 
@@ -201,5 +211,22 @@ fun ChapterBottomSheetScreenshot() {
       chapters = Defaults.DEFAULT_PLAYER_CHAPTER_LIST,
       currentChapter = Defaults.DEFAULT_PLAYER_CHAPTER,
     )
+  }
+}
+
+@Composable
+private fun HomeBooksPreview(listView: Boolean) {
+  val pagerState = rememberPagerState(pageCount = { 2 })
+  val library = Defaults.HOME_LIBRARY_STATE.first()
+  val uiState =
+    Defaults.HOME_UI_STATE.copy(
+      catalog =
+        HomeCatalogState.Ready(
+          listOf(library.copy(books = library.books.map { it.copy(cover = "") }))
+        ),
+      prefs = Prefs(displayPrefs = DisplayPrefs(listView = listView)),
+    )
+  AnimatedPreviewWrapper(dynamicColor = false) {
+    HomeScreenContent(libraryCount = 2, pagerState = pagerState, uiState = uiState)
   }
 }

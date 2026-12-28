@@ -80,7 +80,7 @@ fun AddPodcastScreen(
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun AddPodcastScreenContent(
+internal fun AddPodcastScreenContent(
   uiState: AddPodcastUiState,
   onEvent: (PodcastSourceFeedEvent) -> Unit = {},
   onCreateSuccess: (CreatePodcastNavResult) -> Unit = { _ -> },

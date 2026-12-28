@@ -148,7 +148,7 @@ private fun createSensitivePlainTextClip(
   }
 
 @Composable
-private fun CreateApiKeysContent(
+internal fun CreateApiKeysContent(
   uiState: CreateEditApiKeysUiState = CreateEditApiKeysUiState(),
   onEvent: (EditApiKeysEvent) -> Unit = {},
 ) {
@@ -259,7 +259,7 @@ private fun CreateApiKeysContent(
 }
 
 @Composable
-private fun EditApiKeysContent(
+internal fun EditApiKeysContent(
   uiState: CreateEditApiKeysUiState = CreateEditApiKeysUiState(),
   onEvent: (EditApiKeysEvent) -> Unit = {},
 ) {

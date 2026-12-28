@@ -93,7 +93,7 @@ fun AddEpisodeScreen(
 }
 
 @Composable
-private fun AddEpisodeScreenContent(
+internal fun AddEpisodeScreenContent(
   downloadState: GenericState = GenericState.Idle,
   itemId: String = "",
   uiState: AddEpisodeUiState = AddEpisodeUiState(),

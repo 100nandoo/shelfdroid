@@ -63,7 +63,7 @@ fun LogsScreen(viewModel: LogsViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun LogsContent(uiState: LogsUiState = LogsUiState(), onEvent: (LogsEvent) -> Unit = {}) {
+internal fun LogsContent(uiState: LogsUiState = LogsUiState(), onEvent: (LogsEvent) -> Unit = {}) {
   Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
     VisibilityDown(uiState.state is GenericState.Loading) {
       LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

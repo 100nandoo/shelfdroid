@@ -105,7 +105,7 @@ fun BackupsScreen(
 }
 
 @Composable
-private fun BackupsContent(
+internal fun BackupsContent(
   uiState: BackupsUiState = BackupsUiState(),
   onEvent: (BackupsEvent) -> Unit = {},
   onDownload: (BackupsUiState.BackupItem) -> Unit = {},

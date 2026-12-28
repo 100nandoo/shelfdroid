@@ -69,7 +69,7 @@ fun OpenSessionScreen(
 }
 
 @Composable
-private fun OpenSessionContent(
+internal fun OpenSessionContent(
   uiState: OpenSessionUiState = OpenSessionUiState(),
   onEvent: (OpenSessionEvent) -> Unit = {},
 ) {

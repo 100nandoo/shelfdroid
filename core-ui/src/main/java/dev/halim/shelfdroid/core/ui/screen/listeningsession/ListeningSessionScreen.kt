@@ -89,7 +89,7 @@ fun ListeningSessionScreen(
 }
 
 @Composable
-private fun ListeningSessionContent(
+internal fun ListeningSessionContent(
   uiState: ListeningSessionUiState = ListeningSessionUiState(),
   onEvent: (ListeningSessionEvent) -> Unit = {},
 ) {

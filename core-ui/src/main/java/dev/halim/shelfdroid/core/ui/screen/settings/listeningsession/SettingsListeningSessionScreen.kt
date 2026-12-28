@@ -33,7 +33,7 @@ fun SettingsListeningSessionScreen(viewModel: SettingsListeningSessionViewModel 
 }
 
 @Composable
-private fun SettingsListeningSessionContent(
+internal fun SettingsListeningSessionContent(
   uiState: SettingsListeningSessionUiState = SettingsListeningSessionUiState(),
   onEvent: (SettingsListeningSessionEvent) -> Unit = {},
 ) {
