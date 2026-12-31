@@ -122,7 +122,11 @@
     <string name="delete_from_file_system">Delete from file system</string>
     <!--Home-->
 
-    <!--Misc-->
+    <!--Settings Server View-->
+    <string name="settings_management">Management</string>
+    <string name="settings_services">Services</string>
+    <string name="settings_maintenance">Maintenance</string>
+    <string name="settings_activity">Activity</string>
     <string name="listening_sessions">Listening Sessions</string>
     <string name="open_sessions">Open Sessions</string>
     <string name="users">Users</string>
@@ -141,7 +145,7 @@
     <string name="back">Back</string>
     <string name="server_could_not_be_reached">The server could not be reached.</string>
     <string name="retry">Retry</string>
-    <!--Misc-->
+    <!--Settings Server View-->
 
     <!--Backups-->
     <string name="create_backup">Create Backup</string>
@@ -353,6 +357,8 @@
     <!--Email Management-->
 
     <!--Metadata Utils Screen-->
+    <string name="settings_metadata">Metadata utilities</string>
+    <string name="settings_metadata_hint">Manage tags, genres and metadata providers</string>
     <string name="library_item_metadata_utilities">Item Metadata Utils</string>
     <string name="metadata_utilities_description">Manage server-wide Tags, Genres, and Custom metadata providers.</string>
     <string name="metadata_tags">Tags</string>
@@ -466,6 +472,7 @@
     <!--Genre Screen-->
 
     <!--Apprise Notification Settings-->
+    <string name="settings_apprise">Apprise notifications</string>
     <string name="apprise_api_url">Apprise API URL</string>
     <string name="apprise_api_url_placeholder">https://apprise.example.com/notify</string>
     <string name="apprise_api_url_required">Apprise API URL is required.</string>
@@ -584,6 +591,16 @@
     <!--Book-->
 
     <!--Settings-->
+    <string name="settings_app">App</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_personalization">Personalization</string>
+    <string name="settings_listening">Listening</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_admin">Admin</string>
+    <string name="settings_user">User</string>
+    <string name="settings_open_server">Open Server by default</string>
+    <string name="settings_open_server_hint">Show Server when entering Settings</string>
+    <string name="settings_logout">Log out</string>
     <string name="list_view">List View</string>
     <string name="show_only_downloaded">Show Only Downloaded</string>
     <string name="user_permanent_delete">Use permanent delete by default</string>
@@ -668,6 +685,8 @@
     <!--Settings Podcast-->
 
     <!--Settings Listening Sessions-->
+    <string name="settings_sessions">Listening session preferences</string>
+    <string name="settings_sessions_hint">Default user and items per page</string>
     <string name="default_user">Default user: </string>
     <string name="default_items_per_page">"Default items per page: "</string>
     <!--Settings Listening Sessions-->
@@ -829,7 +848,6 @@
     <string name="edit_item_embed_metadata_desc">Embed metadata into audio files including cover image and chapters.</string>
     <string name="edit_item_quick_embed">Quick Embed</string>
     <!--Edit Item-->
-
 
 
     <string name="ok">OK</string>

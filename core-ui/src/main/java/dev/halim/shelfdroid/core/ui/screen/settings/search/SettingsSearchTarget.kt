@@ -1,6 +1,7 @@
 package dev.halim.shelfdroid.core.ui.screen.settings.search
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import dev.halim.shelfdroid.core.ui.R
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 @Composable
@@ -32,6 +34,8 @@ fun SettingsSearchTarget(
   label: String,
   targetSettingId: String?,
   scrollConsumed: MutableState<Boolean>? = null,
+  grouped: Boolean = false,
+  onFinished: () -> Unit = {},
   content: @Composable () -> Unit,
 ) {
   val isTarget = settingId == targetSettingId
@@ -50,15 +54,22 @@ fun SettingsSearchTarget(
     if (scrollConsumed != null) scrollConsumed.value = true
     highlighted = true
     bringIntoViewRequester.bringIntoView()
-    delay(1_600)
+    delay(1_600.milliseconds)
     highlighted = false
+    onFinished()
   }
 
   Box(
     modifier =
       Modifier.fillMaxWidth()
         .bringIntoViewRequester(bringIntoViewRequester)
-        .padding(horizontal = 8.dp, vertical = 2.dp)
+        .then(
+          if (grouped) {
+            if (highlighted)
+              Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+            else Modifier
+          } else Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
         .background(
           color =
             if (highlighted) MaterialTheme.colorScheme.secondaryContainer

@@ -98,6 +98,7 @@ class SettingsSearchIndex(entries: List<SettingsSearchEntry>) {
 }
 
 object SettingsSearchSettingId {
+  const val OPEN_SERVER = "personalization.open_server"
   const val DARK_MODE = "display.dark_mode"
   const val DYNAMIC_THEME = "display.dynamic_theme"
   const val LIST_VIEW = "home.list_view"

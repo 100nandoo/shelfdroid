@@ -48,6 +48,7 @@ import dev.halim.shelfdroid.core.data.screen.home.HomeCatalogState
 import dev.halim.shelfdroid.core.data.screen.home.HomeUiState
 import dev.halim.shelfdroid.core.data.screen.home.LibraryDataSyncState
 import dev.halim.shelfdroid.core.data.screen.home.PodcastUiState
+import dev.halim.shelfdroid.core.data.screen.settings.SettingsUiState
 import dev.halim.shelfdroid.core.extensions.formatDurationShort
 import dev.halim.shelfdroid.core.prefs.BookSort
 import dev.halim.shelfdroid.core.prefs.DisplayPrefs
@@ -66,6 +67,7 @@ import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
 import dev.halim.shelfdroid.core.ui.screen.GenericMessageScreen
 import dev.halim.shelfdroid.core.ui.screen.home.item.HomeItem
 import dev.halim.shelfdroid.core.ui.screen.home.item.HomeItemBottomSheet
+import dev.halim.shelfdroid.core.ui.screen.settings.SettingsScreenContent
 import kotlinx.coroutines.launch
 
 @Composable
@@ -77,22 +79,9 @@ fun HomeScreen(
     },
   onBookClicked: (String) -> Unit,
   onPodcastClicked: (String) -> Unit,
-  onSettingsClicked: () -> Unit,
+  settingsContent: @Composable () -> Unit,
   onSearchClicked: (String) -> Unit,
-  onSessionClicked: () -> Unit,
-  onOpenSessionClicked: () -> Unit,
-  onUsersClicked: () -> Unit,
-  onLibrariesClicked: () -> Unit,
-  onApiKeysClicked: () -> Unit,
-  onServerSettingsClicked: () -> Unit,
-  onEmailManagementClicked: () -> Unit,
-  onAppriseNotificationSettingsClicked: () -> Unit,
-  onRssFeedsClicked: () -> Unit,
-  onLogsClicked: () -> Unit,
-  onBackupsClicked: () -> Unit,
-  onMetadataUtilitiesClicked: () -> Unit = {},
   onEditItemClicked: (String) -> Unit = {},
-  onAuthenticationSettingsClicked: () -> Unit = {},
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val libraryCount = uiState.librariesUiState.size + 1
@@ -131,22 +120,9 @@ fun HomeScreen(
     { homeEvent -> viewModel.onEvent(homeEvent) },
     onBookClicked,
     onPodcastClicked,
-    onSettingsClicked,
+    settingsContent,
     onSearchClicked,
-    onSessionClicked,
-    onOpenSessionClicked,
-    onUsersClicked,
-    onLibrariesClicked,
-    onApiKeysClicked,
-    onServerSettingsClicked,
-    onEmailManagementClicked,
-    onAppriseNotificationSettingsClicked,
-    onRssFeedsClicked,
-    onLogsClicked,
-    onBackupsClicked,
-    onMetadataUtilitiesClicked,
     onEditItemClicked,
-    onAuthenticationSettingsClicked,
   )
 }
 
@@ -164,22 +140,18 @@ fun HomeScreenContent(
   onEvent: (HomeEvent) -> Unit = {},
   onBookClicked: (String) -> Unit = {},
   onPodcastClicked: (String) -> Unit = {},
-  onSettingsClicked: () -> Unit = {},
+  settingsContent: @Composable () -> Unit = {
+    SettingsScreenContent(
+      uiState =
+        SettingsUiState(
+          isAdmin = uiState.prefs.userPrefs.isAdmin,
+          canDelete = uiState.prefs.userPrefs.isAdmin || uiState.prefs.userPrefs.delete,
+          openServerByDefault = uiState.prefs.displayPrefs.openServerByDefault,
+        )
+    )
+  },
   onSearchClicked: (String) -> Unit = {},
-  onSessionClicked: () -> Unit = {},
-  onOpenSessionClicked: () -> Unit = {},
-  onUsersClicked: () -> Unit = {},
-  onLibrariesClicked: () -> Unit = {},
-  onApiKeysClicked: () -> Unit = {},
-  onServerSettingsClicked: () -> Unit = {},
-  onEmailManagementClicked: () -> Unit = {},
-  onAppriseNotificationSettingsClicked: () -> Unit = {},
-  onRssFeedsClicked: () -> Unit = {},
-  onLogsClicked: () -> Unit = {},
-  onBackupsClicked: () -> Unit = {},
-  onMetadataUtilitiesClicked: () -> Unit = {},
   onEditItemClicked: (String) -> Unit = {},
-  onAuthenticationSettingsClicked: () -> Unit = {},
 ) {
   val catalog = uiState.catalog
   val libraryDataSyncState = uiState.libraryDataSyncState
@@ -194,6 +166,13 @@ fun HomeScreenContent(
     )
   }
 
+  var settingsVisit by rememberSaveable { mutableStateOf(0) }
+  val inSettings = pagerState.settledPage == pagerState.pageCount - 1
+  var wasInSettings by rememberSaveable { mutableStateOf(inSettings) }
+  LaunchedEffect(inSettings) {
+    if (wasInSettings && !inSettings) settingsVisit++
+    wasInSettings = inSettings
+  }
   HorizontalPager(state = pagerState, modifier = Modifier.testTag("catalog")) { page ->
     Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
       VisibilityDown(
@@ -209,24 +188,9 @@ fun HomeScreenContent(
             textAlign = TextAlign.Center,
           )
         }
-        MiscScreen(
-          modifier = Modifier.weight(1f),
-          isAdmin = uiState.prefs.userPrefs.isAdmin,
-          onOpenSessionClicked = onOpenSessionClicked,
-          onListeningSessionClicked = onSessionClicked,
-          onSettingsClicked = onSettingsClicked,
-          onUsersClicked = onUsersClicked,
-          onLibrariesClicked = onLibrariesClicked,
-          onApiKeysClicked = onApiKeysClicked,
-          onServerSettingsClicked = onServerSettingsClicked,
-          onAuthenticationSettingsClicked = onAuthenticationSettingsClicked,
-          onEmailManagementClicked = onEmailManagementClicked,
-          onAppriseNotificationSettingsClicked = onAppriseNotificationSettingsClicked,
-          onRssFeedsClicked = onRssFeedsClicked,
-          onLogsClicked = onLogsClicked,
-          onBackupsClicked = onBackupsClicked,
-          onMetadataUtilitiesClicked = onMetadataUtilitiesClicked,
-        )
+        androidx.compose.runtime.key(settingsVisit) {
+          androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { settingsContent() }
+        }
       } else {
         val library = uiState.librariesUiState[page]
         LibraryContent(

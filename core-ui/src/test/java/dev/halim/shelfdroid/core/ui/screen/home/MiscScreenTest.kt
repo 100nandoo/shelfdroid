@@ -1,14 +1,27 @@
 package dev.halim.shelfdroid.core.ui.screen.home
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import dev.halim.shelfdroid.core.prefs.DisplayPrefs
+import dev.halim.shelfdroid.core.ui.screen.settings.displaySettingsSearchDefinitions
+import dev.halim.shelfdroid.core.ui.screen.settings.search.SettingsSearchSettingId
+import kotlinx.serialization.json.Json
+import org.junit.Assert.*
 import org.junit.Test
 
 class MiscScreenTest {
+  @Test
+  fun onlyAdminsCanSearchForTheServerDefault() {
+    val id = SettingsSearchSettingId.OPEN_SERVER
+    assertFalse(displaySettingsSearchDefinitions(false).any { it.id == id })
+    assertTrue(
+      displaySettingsSearchDefinitions(true).single { it.id == id }.keywords.contains("default")
+    )
+  }
 
   @Test
-  fun serverSection_isVisibleOnlyForAdmins() {
-    assertTrue(shouldShowServerSection(isAdmin = true))
-    assertFalse(shouldShowServerSection(isAdmin = false))
+  fun existingDisplayPreferencesDefaultToAppAndRoundTripTheChoice() {
+    val existing = Json.decodeFromString<DisplayPrefs>("""{"listView":false}""")
+    assertFalse(existing.openServerByDefault)
+    val changed = existing.copy(openServerByDefault = true)
+    assertEquals(changed, Json.decodeFromString<DisplayPrefs>(Json.encodeToString(changed)))
   }
 }

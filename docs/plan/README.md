@@ -5,6 +5,7 @@ Future proposals and research stay here. Publish implementation specs and ticket
 
 ## Proposals and research
 
+- [Settings views for listeners and administrators](settings-views.md).
 - [Android Auto support](android-auto-support.md).
 - [Google Assistant integration](google-assistant-integration.md).
 - [Compose screenshot coverage expansion](compose-screenshot-coverage-expansion.md).

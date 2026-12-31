@@ -28,6 +28,12 @@ constructor(
     dataStoreManager.updateDynamicTheme(enabled)
   }
 
+  suspend fun updateOpenServerByDefault(enabled: Boolean) {
+    dataStoreManager.updateDisplayPrefs(
+      dataStoreManager.displayPrefs.first().copy(openServerByDefault = enabled)
+    )
+  }
+
   suspend fun updateListView(enabled: Boolean) {
     dataStoreManager.updateListView(enabled)
   }

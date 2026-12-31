@@ -6,6 +6,8 @@ data class SettingsUiState(
   val isDynamicTheme: Boolean = false,
   val isAdmin: Boolean = false,
   val canDelete: Boolean = false,
+  val openServerByDefault: Boolean = false,
+  val preferencesLoaded: Boolean = false,
   val username: String = "",
 )
 

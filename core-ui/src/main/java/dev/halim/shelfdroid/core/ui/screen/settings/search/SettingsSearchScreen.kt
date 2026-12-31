@@ -70,7 +70,7 @@ fun SettingsSearchScreen(
   val keyboardController = LocalSoftwareKeyboardController.current
   val entries =
     remember(settingsUiState.canDelete, settingsUiState.isAdmin) {
-      displaySettingsSearchDefinitions() +
+      displaySettingsSearchDefinitions(settingsUiState.isAdmin) +
         homeSettingsSearchDefinitions(settingsUiState.canDelete) +
         playerSettingsSearchDefinitions() +
         playbackSettingsSearchDefinitions() +

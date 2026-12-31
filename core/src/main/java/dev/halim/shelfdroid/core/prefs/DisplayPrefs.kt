@@ -9,6 +9,7 @@ enum class SortOrder {
 
 @Serializable
 data class DisplayPrefs(
+  val openServerByDefault: Boolean = false,
   val listView: Boolean = true,
   val filter: Filter = Filter.All,
   val bookSort: BookSort = BookSort.Progress,

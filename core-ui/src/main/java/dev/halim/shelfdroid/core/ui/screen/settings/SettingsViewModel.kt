@@ -43,6 +43,8 @@ constructor(
         uiState.copy(
           isDarkMode = isDarkMode,
           isDynamicTheme = isDynamicTheme,
+          preferencesLoaded = true,
+          openServerByDefault = prefs.displayPrefs.openServerByDefault,
           isAdmin = prefs.userPrefs.isAdmin,
           username = prefs.userPrefs.username,
           canDelete = prefs.userPrefs.isAdmin || prefs.userPrefs.delete,
@@ -57,6 +59,10 @@ constructor(
       SettingsEvent.ReLoginButtonPressed -> {
         viewModelScope.launch { authStateRepository.startManualReLogin() }
       }
+      is SettingsEvent.OpenServerByDefault ->
+        if (uiState.value.isAdmin) {
+          viewModelScope.launch { settingsRepository.updateOpenServerByDefault(event.enabled) }
+        }
       is SettingsEvent.SwitchDarkTheme -> {
         viewModelScope.launch { settingsRepository.updateDarkMode(event.isDarkMode) }
       }
@@ -84,6 +90,8 @@ sealed interface SettingsEvent {
   data object LogoutButtonPressed : SettingsEvent
 
   data object ReLoginButtonPressed : SettingsEvent
+
+  data class OpenServerByDefault(val enabled: Boolean) : SettingsEvent
 
   data class SwitchDarkTheme(val isDarkMode: Boolean) : SettingsEvent
 

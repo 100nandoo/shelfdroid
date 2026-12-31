@@ -1,56 +1,19 @@
 package dev.halim.shelfdroid.core.ui.screen.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import dev.halim.shelfdroid.core.ui.R
 import dev.halim.shelfdroid.core.ui.components.MySwitch
-import dev.halim.shelfdroid.core.ui.components.TextBodyMedium
 import dev.halim.shelfdroid.core.ui.components.TextTitleMedium
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
-
-@Composable
-fun SettingsClickLabel(
-  modifier: Modifier = Modifier,
-  text: String,
-  supportingText: String,
-  onClick: () -> Unit = {},
-) {
-  Row(
-    modifier = Modifier.clickable(onClick = onClick).padding(vertical = 8.dp, horizontal = 16.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Column {
-      TextTitleMedium(text = text, modifier = modifier.padding(end = 12.dp))
-      TextBodyMedium(
-        text = supportingText,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-      )
-    }
-    Spacer(modifier = Modifier.weight(1f))
-    Icon(
-      modifier = Modifier.size(20.dp),
-      painter = painterResource(R.drawable.chevron_right),
-      contentDescription = stringResource(R.string.remove_genre),
-      tint = MaterialTheme.colorScheme.primary,
-    )
-  }
-}
 
 @Composable
 fun SettingsSublabel(
@@ -80,10 +43,7 @@ fun SettingsBody(
 fun LabelPreview() {
   PreviewWrapper {
     Column(Modifier.padding(16.dp)) {
-      SettingsClickLabel(
-        text = stringResource(R.string.playback),
-        supportingText = stringResource(R.string.playback_settings_and_behaviour),
-      )
+      SettingsNavigationRow(R.string.playback, {})
       TextTitleMedium(text = stringResource(R.string.display))
       MySwitch(
         Modifier,

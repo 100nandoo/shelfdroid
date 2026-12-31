@@ -9,7 +9,7 @@ data class HomeUiState(
   val libraryDataSyncState: LibraryDataSyncState = LibraryDataSyncState.Syncing,
   val prefs: Prefs = Prefs(),
   val currentPage: Int = 0,
-  /** The last Library selected by the user, retained while the pager is on Misc/admin pages. */
+  /** The last Library selected by the user, retained while the pager is on the Settings page. */
   val activeLibraryId: String? = null,
 ) {
   val librariesUiState: List<LibraryUiState>
@@ -77,7 +77,7 @@ data class PodcastUiState(
 /**
  * Reconciles Home's selected Library after the catalog changes.
  *
- * Selection is ID-based so navigating through Misc (including Library administration) does not
+ * Selection is ID-based so navigating through Settings (including Library administration) does not
  * accidentally change the selected Library when an unrelated Library is removed. If the selected
  * Library is removed, the item that takes its old ordered position is selected; when it was the
  * final item, the preceding Library is selected instead.

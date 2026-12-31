@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -59,6 +61,7 @@ import dev.halim.shelfdroid.core.ui.screen.podcast.PodcastScreen
 import dev.halim.shelfdroid.core.ui.screen.rssfeeds.RssFeedsScreen
 import dev.halim.shelfdroid.core.ui.screen.searchpodcast.SearchPodcastScreen
 import dev.halim.shelfdroid.core.ui.screen.serversettings.ServerSettingsScreen
+import dev.halim.shelfdroid.core.ui.screen.settings.ServerGroups
 import dev.halim.shelfdroid.core.ui.screen.settings.SettingsScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.home.SettingsHomeScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.listeningsession.SettingsListeningSessionScreen
@@ -137,6 +140,9 @@ private fun ColumnScope.NavHostContainer(
   val scope = rememberCoroutineScope()
   val notificationRuleSavedMessage = stringResource(R.string.notification_rule_saved)
   val onLoggedOut = { playerController.onEvent(PlayerEvent.Logout) }
+  val settingsTarget = rememberSaveable {
+    mutableStateOf<String?>(null)
+  }
   val entryProvider =
     entryProvider<ShelfNavKey> {
       entry<Login> { key ->
@@ -153,25 +159,46 @@ private fun ColumnScope.NavHostContainer(
         Nav3ScreenWrapper(sharedTransitionScope) {
           HomeScreen(
             navKey = key,
-            onSettingsClicked = { navigator.navigate(Settings) },
+            settingsContent = {
+              SettingsScreen(
+                searchTargetId = settingsTarget.value,
+                onTargetConsumed = { settingsTarget.value = null },
+                serverContent = {
+                  ServerGroups(
+                    onListeningSessionClicked = { navigator.navigate(ListeningSession) },
+                    onOpenSessionClicked = { navigator.navigate(OpenSession) },
+                    onUsersClicked = { navigator.navigate(UsersSettings) },
+                    onLibrariesClicked = { navigator.navigate(Libraries) },
+                    onApiKeysClicked = { navigator.navigate(NavApiKeys) },
+                    onServerSettingsClicked = { navigator.navigate(ServerSettings) },
+                    onAuthenticationSettingsClicked = {
+                      navigator.navigate(AuthenticationSettings)
+                    },
+                    onEmailManagementClicked = { navigator.navigate(EmailManagement) },
+                    onAppriseNotificationSettingsClicked = {
+                      navigator.navigate(AppriseNotificationSettings)
+                    },
+                    onRssFeedsClicked = { navigator.navigate(RssFeeds) },
+                    onLogsClicked = { navigator.navigate(Logs) },
+                    onBackupsClicked = { navigator.navigate(Backups) },
+                    onMetadataUtilitiesClicked = { navigator.navigate(MetadataUtils) },
+                  )
+                },
+                onSettingsSearchClicked = { navigator.navigate(SettingsSearch) },
+                onHomeClicked = { navigator.navigate(SettingsHome) },
+                onPlayerClicked = { navigator.navigate(SettingsPlayer) },
+                onWidgetClicked = { navigator.navigate(SettingsWidget) },
+                onPlaybackClicked = { navigator.navigate(SettingsPlayback) },
+                onNotificationClicked = { navigator.navigate(SettingsNotification) },
+                onPodcastClicked = { navigator.navigate(SettingsPodcast) },
+                onListeningSessionClicked = { navigator.navigate(SettingsListeningSession) },
+                changePassword = { navigator.navigate(ChangePassword) },
+                onLoggedOut = onLoggedOut,
+              )
+            },
             onPodcastClicked = { navigator.navigate(Podcast(it)) },
             onBookClicked = { navigator.navigate(Book(it)) },
             onSearchClicked = { navigator.navigate(SearchPodcast(it)) },
-            onSessionClicked = { navigator.navigate(ListeningSession) },
-            onOpenSessionClicked = { navigator.navigate(OpenSession) },
-            onUsersClicked = { navigator.navigate(UsersSettings) },
-            onLibrariesClicked = { navigator.navigate(Libraries) },
-            onApiKeysClicked = { navigator.navigate(NavApiKeys) },
-            onServerSettingsClicked = { navigator.navigate(ServerSettings) },
-            onAuthenticationSettingsClicked = { navigator.navigate(AuthenticationSettings) },
-            onEmailManagementClicked = { navigator.navigate(EmailManagement) },
-            onAppriseNotificationSettingsClicked = {
-              navigator.navigate(AppriseNotificationSettings)
-            },
-            onRssFeedsClicked = { navigator.navigate(RssFeeds) },
-            onLogsClicked = { navigator.navigate(Logs) },
-            onBackupsClicked = { navigator.navigate(Backups) },
-            onMetadataUtilitiesClicked = { navigator.navigate(MetadataUtils) },
             onEditItemClicked = { navigator.navigate(EditItem(it)) },
           )
         }
@@ -272,32 +299,22 @@ private fun ColumnScope.NavHostContainer(
           )
         }
       }
-      entry<Settings> {
-        Nav3ScreenWrapper(sharedTransitionScope) {
-          SettingsScreen(
-            onSettingsSearchClicked = { navigator.navigate(SettingsSearch) },
-            onHomeClicked = { navigator.navigate(SettingsHome) },
-            onPlayerClicked = { navigator.navigate(SettingsPlayer) },
-            onWidgetClicked = { navigator.navigate(SettingsWidget) },
-            onPlaybackClicked = { navigator.navigate(SettingsPlayback) },
-            onNotificationClicked = { navigator.navigate(SettingsNotification) },
-            onPodcastClicked = { navigator.navigate(SettingsPodcast) },
-            onListeningSessionClicked = { navigator.navigate(SettingsListeningSession) },
-            changePassword = { navigator.navigate(ChangePassword) },
-            onLoggedOut = onLoggedOut,
-          )
-        }
-      }
+      // Older saved stacks can still contain the former standalone screen.
+      entry<Settings> { LaunchedEffect(Unit) { navigator.pop() } }
       entry<SettingsSearch> { key ->
         Nav3ScreenWrapper(sharedTransitionScope) {
           SettingsSearchScreen(
             onSettingSelected = { setting ->
-              navigator.navigate(
-                SettingsSearchTarget(
-                  settingId = setting.id,
-                  destination = setting.destination,
+              if (setting.destination == SettingsSearchDestination.SETTINGS) {
+                settingsTarget.value = setting.id
+                navigator.pop()
+              } else
+                navigator.navigate(
+                  SettingsSearchTarget(
+                    settingId = setting.id,
+                    destination = setting.destination,
+                  )
                 )
-              )
             }
           )
         }
@@ -306,19 +323,10 @@ private fun ColumnScope.NavHostContainer(
         Nav3ScreenWrapper(sharedTransitionScope) {
           when (key.destination) {
             SettingsSearchDestination.SETTINGS ->
-              SettingsScreen(
-                onSettingsSearchClicked = { navigator.navigate(SettingsSearch) },
-                searchTargetId = key.settingId,
-                onHomeClicked = { navigator.navigate(SettingsHome) },
-                onPlayerClicked = { navigator.navigate(SettingsPlayer) },
-                onWidgetClicked = { navigator.navigate(SettingsWidget) },
-                onPlaybackClicked = { navigator.navigate(SettingsPlayback) },
-                onNotificationClicked = { navigator.navigate(SettingsNotification) },
-                onPodcastClicked = { navigator.navigate(SettingsPodcast) },
-                onListeningSessionClicked = { navigator.navigate(SettingsListeningSession) },
-                changePassword = { navigator.navigate(ChangePassword) },
-                onLoggedOut = onLoggedOut,
-              )
+              LaunchedEffect(key) {
+                settingsTarget.value = key.settingId
+                navigator.pop()
+              }
             SettingsSearchDestination.HOME -> SettingsHomeScreen(searchTargetId = key.settingId)
             SettingsSearchDestination.PLAYER -> SettingsPlayerScreen(searchTargetId = key.settingId)
             SettingsSearchDestination.PLAYBACK ->

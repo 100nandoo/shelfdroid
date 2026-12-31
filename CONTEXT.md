@@ -189,6 +189,20 @@ _Avoid_: Session, player state
 An active server-tracked playback session for a user on a specific client, where one server may hold many open sessions and one user may own more than one of them concurrently.
 _Avoid_: Listening session, current player
 
+### Settings
+
+**Default settings view**:
+The administrator’s choice of **App view** or **Server view** when entering Settings from another home page. Switching views during a visit leaves this preference unchanged.
+_Avoid_: Last selected view
+
+**App view**:
+The part of Settings where a **User** manages **Local app preferences** and their personal listening experience.
+_Avoid_: Client view, Client settings
+
+**Server view**:
+The administrator-only part of Settings for managing and monitoring the **Audiobookshelf server**. It includes **Server settings** alongside tools such as backups and logs.
+_Avoid_: Server settings when referring to the entire view
+
 ### Administration
 
 **Admin data**:

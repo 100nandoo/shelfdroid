@@ -3,8 +3,13 @@ package dev.halim.shelfdroid.test.app
 import android.Manifest
 import android.content.Intent
 import android.os.Build
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -25,6 +30,7 @@ import dev.halim.shelfdroid.core.datastore.DataStoreManager
 import dev.halim.shelfdroid.core.ui.screen.MainActivity
 import dev.halim.shelfdroid.test.app.testdi.FakeApiService
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -97,13 +103,14 @@ class AppTest {
       composeTestRule.onRoot().performTouchInput { swipeLeft() }
       composeTestRule.waitForIdle()
     }
-    composeTestRule.onNodeWithText("Logs").performClick()
+    composeTestRule.onNodeWithText("Server").performScrollTo().assertIsDisplayed().performClick()
+    composeTestRule.onNodeWithText("Logs").performScrollTo().performClick()
     waitForText("Server Log Level")
 
     scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNodeWithText("Client").assertExists()
+    composeTestRule.onNodeWithText("Logs").assertIsDisplayed()
   }
 
   @Test
@@ -115,12 +122,39 @@ class AppTest {
       composeTestRule.onRoot().performTouchInput { swipeLeft() }
       composeTestRule.waitForIdle()
     }
-    composeTestRule.onAllNodesWithText("Settings")[1].performClick()
-    composeTestRule.onNodeWithText("Re-login").performClick()
+    composeTestRule.onNodeWithText("Re-login").performScrollTo().performClick()
     composeTestRule.onNodeWithText("OK").performClick()
     composeTestRule.onNodeWithText("Login").performClick()
 
-    composeTestRule.onNodeWithText("Daily Bytes", useUnmergedTree = true).assertExists()
+    waitForText("Systems Book", "Daily Bytes")
+  }
+
+  @Test
+  fun settingsDefaultAppliesOnReturnAndSearchRevealsTheSwitch() {
+    launchMainActivity()
+    login()
+    repeat(2) {
+      composeTestRule.onRoot().performTouchInput { swipeLeft() }
+      composeTestRule.waitForIdle()
+    }
+    val preference = composeTestRule.onNodeWithText("Open Server by default")
+    preference.performScrollTo().performClick()
+    composeTestRule.waitUntil(5000) {
+      runBlocking { dataStoreManager.displayPrefs.first().openServerByDefault }
+    }
+    preference.assertIsOn()
+    composeTestRule.onNodeWithText("App").assertIsSelected()
+    composeTestRule.onRoot().performTouchInput { swipeRight() }
+    composeTestRule.waitForIdle()
+    composeTestRule.onRoot().performTouchInput { swipeLeft() }
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("Server").assertIsSelected()
+    composeTestRule.onNodeWithText("App").performScrollTo().assertIsDisplayed().performClick()
+    composeTestRule.onNodeWithText("Log out").performScrollTo()
+    composeTestRule.onNodeWithContentDescription("Search settings").performClick()
+    composeTestRule.onNode(hasSetTextAction()).performTextInput("default settings view")
+    preference.performClick()
+    preference.assertIsDisplayed().assertIsOn()
   }
 
   @Test
@@ -132,7 +166,6 @@ class AppTest {
       composeTestRule.onRoot().performTouchInput { swipeLeft() }
       composeTestRule.waitForIdle()
     }
-    composeTestRule.onAllNodesWithText("Settings")[1].performClick()
     composeTestRule.onNodeWithText("Widget").performScrollTo().performClick()
 
     composeTestRule.onNodeWithText("Add widget").assertExists()
@@ -147,7 +180,8 @@ class AppTest {
       composeTestRule.onRoot().performTouchInput { swipeLeft() }
       composeTestRule.waitForIdle()
     }
-    composeTestRule.onNodeWithText("API Keys").performClick()
+    composeTestRule.onNodeWithText("Server").performScrollTo().assertIsDisplayed().performClick()
+    composeTestRule.onNodeWithText("API Keys").performScrollTo().performClick()
     composeTestRule.waitForIdle()
     waitForText("Primary Key")
     composeTestRule.onNodeWithText("Primary Key", substring = true).assertExists()
@@ -166,7 +200,12 @@ class AppTest {
     composeTestRule.onNodeWithTag("Username").performTextInput("root")
     composeTestRule.onNodeWithTag("Password").performTextInput("root")
     composeTestRule.onNodeWithTag("Login").performClick()
-    waitForText("Daily Bytes")
+    waitForText("Systems Book", "Daily Bytes")
+    // Home can start on either library. Begin navigation checks on the podcast page.
+    if (composeTestRule.onAllNodesWithText("Systems Book").fetchSemanticsNodes().isNotEmpty()) {
+      composeTestRule.onRoot().performTouchInput { swipeLeft() }
+      waitForText("Daily Bytes")
+    }
   }
 
   private fun resetAppState() {

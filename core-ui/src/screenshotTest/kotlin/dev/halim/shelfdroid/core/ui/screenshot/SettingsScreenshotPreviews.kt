@@ -32,6 +32,33 @@ import dev.halim.shelfdroid.core.ui.screen.settingsplayback.playbackSettingsSear
 @PreviewTest
 @ShelfDroidPreview
 @Composable
+fun SettingsServerScreenshot() {
+  PreviewWrapper(dynamicColor = false) {
+    SettingsScreenContent(SettingsUiState(isAdmin = true, openServerByDefault = true))
+  }
+}
+
+@PreviewTest
+@androidx.compose.ui.tooling.preview.Preview(widthDp = 390, heightDp = 1540)
+@Composable
+fun SettingsFullAppScreenshot() {
+  PreviewWrapper(dynamicColor = false) {
+    SettingsScreenContent(SettingsUiState(isAdmin = true, canDelete = true))
+  }
+}
+
+@PreviewTest
+@androidx.compose.ui.tooling.preview.Preview(widthDp = 360, heightDp = 800, fontScale = 1.6f)
+@Composable
+fun SettingsLargeTextScreenshot() {
+  PreviewWrapper(dynamicColor = false) {
+    SettingsScreenContent(SettingsUiState(isAdmin = true, canDelete = true))
+  }
+}
+
+@PreviewTest
+@ShelfDroidPreview
+@Composable
 fun SettingsScreenScreenshot() {
   val uiState = SettingsUiState(canDelete = true)
   PreviewWrapper(dynamicColor = false) { SettingsScreenContent(uiState) }
