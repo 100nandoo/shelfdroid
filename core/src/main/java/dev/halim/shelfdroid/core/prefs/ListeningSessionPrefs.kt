@@ -1,9 +1,13 @@
 package dev.halim.shelfdroid.core.prefs
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 
+@OptIn(ExperimentalSerializationApi::class)
+@JsonIgnoreUnknownKeys
 @Serializable
-data class ListeningSessionPrefs(val itemsPerPage: Int = 10, val defaultUserId: String? = null)
+data class ListeningSessionPrefs(val itemsPerPage: Int = 10)
 
 enum class ItemsPerPage(val label: Int) {
   I10(10),

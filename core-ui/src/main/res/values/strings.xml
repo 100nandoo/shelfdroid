@@ -684,13 +684,6 @@
     <string name="add_episode">Add Episode</string>
     <!--Settings Podcast-->
 
-    <!--Settings Listening Sessions-->
-    <string name="settings_sessions">Listening session preferences</string>
-    <string name="settings_sessions_hint">Default user and items per page</string>
-    <string name="default_user">Default user: </string>
-    <string name="default_items_per_page">"Default items per page: "</string>
-    <!--Settings Listening Sessions-->
-
     <!--Podcast Feed-->
     <string name="title">Title</string>
     <string name="author">Author</string>

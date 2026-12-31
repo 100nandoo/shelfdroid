@@ -14,12 +14,10 @@ import dev.halim.shelfdroid.core.data.screen.settings.podcast.SettingsPodcastUiS
 import dev.halim.shelfdroid.core.prefs.CrudPrefs
 import dev.halim.shelfdroid.core.prefs.UserPrefs
 import dev.halim.shelfdroid.core.ui.R
-import dev.halim.shelfdroid.core.ui.preview.AnimatedPreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.PreviewWrapper
 import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
 import dev.halim.shelfdroid.core.ui.screen.settings.SettingsScreenContent
 import dev.halim.shelfdroid.core.ui.screen.settings.home.SettingsHomeScreenContent
-import dev.halim.shelfdroid.core.ui.screen.settings.listeningsession.SettingsListeningSessionContent
 import dev.halim.shelfdroid.core.ui.screen.settings.notification.SettingsNotificationContent
 import dev.halim.shelfdroid.core.ui.screen.settings.player.SettingsPlayerContent
 import dev.halim.shelfdroid.core.ui.screen.settings.podcast.SettingsPodcastScreenContent
@@ -136,11 +134,4 @@ fun SettingsPodcastScreenScreenshot() {
       userPrefs = UserPrefs(isAdmin = true),
     )
   PreviewWrapper(dynamicColor = false) { SettingsPodcastScreenContent(uiState) }
-}
-
-@PreviewTest
-@ShelfDroidPreview
-@Composable
-fun SettingsListeningSessionScreenScreenshot() {
-  AnimatedPreviewWrapper(dynamicColor = false) { SettingsListeningSessionContent() }
 }

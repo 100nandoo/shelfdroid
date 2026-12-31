@@ -8,12 +8,9 @@ import dev.halim.shelfdroid.core.data.screen.listeningsession.ListeningSessionUi
 import dev.halim.shelfdroid.core.data.screen.listeningsession.ListeningSessionUiState.User.Companion.ALL_USER
 import dev.halim.shelfdroid.core.data.screen.listeningsession.ListeningSessionUiState.UserAndCountFilter
 import dev.halim.shelfdroid.core.database.UserEntity
-import dev.halim.shelfdroid.helper.Helper
 import javax.inject.Inject
 
-class ListeningSessionMapper
-@Inject
-constructor(private val helper: Helper, private val sessionMapper: SessionMapper) {
+class ListeningSessionMapper @Inject constructor(private val sessionMapper: SessionMapper) {
 
   fun combine(
     response: SessionsResponse,
@@ -34,26 +31,9 @@ constructor(private val helper: Helper, private val sessionMapper: SessionMapper
     )
   }
 
-  fun map(
-    response: SessionsResponse,
-    users: List<UserEntity>,
-    userId: String?,
-  ): ListeningSessionUiState {
-    val pageInfo = pageInfo(response)
-    val sessions = sessionMapper.sessions(response.sessions)
-    val users = users.filter { it.id.isNotBlank() }.map { user -> User(user.id, user.username) }
-
-    val combineUsers = listOf(ALL_USER) + users
-    val selectedUser = users.firstOrNull { it.id == userId } ?: ALL_USER
-    val userAndCountFilter = UserAndCountFilter(users = combineUsers, selectedUser = selectedUser)
-
-    return ListeningSessionUiState(
-      state = GenericState.Success,
-      apiState = ListeningSessionApiState.Idle,
-      sessions = sessions,
-      pageInfo = pageInfo,
-      userAndCountFilter = userAndCountFilter,
-    )
+  fun map(response: SessionsResponse, users: List<UserEntity>): ListeningSessionUiState {
+    val sessionUsers = users.filter { it.id.isNotBlank() }.map { User(it.id, it.username) }
+    return combine(response, listOf(ALL_USER) + sessionUsers, userId = null)
   }
 
   private fun pageInfo(response: SessionsResponse): PageInfo {

@@ -19,21 +19,15 @@ constructor(
   val listeningSessionPrefs = prefsRepository.listeningSessionPrefs
 
   suspend fun loadInitialPage(): ListeningSessionUiState {
-    val listeningSessionPrefs = prefsRepository.listeningSessionPrefs.first()
+    val itemsPerPage = listeningSessionPrefs.first().itemsPerPage
     val response =
-      api
-        .sessions(
-          page = 0,
-          itemsPerPage = listeningSessionPrefs.itemsPerPage,
-          user = listeningSessionPrefs.defaultUserId,
-        )
-        .getOrElse {
-          return ListeningSessionUiState(state = GenericState.Failure(it.message))
-        }
+      api.sessions(itemsPerPage = itemsPerPage).getOrElse {
+        return ListeningSessionUiState(state = GenericState.Failure(it.message))
+      }
 
     val users = userRepo.listUsers()
 
-    return mapper.map(response, users, listeningSessionPrefs.defaultUserId)
+    return mapper.map(response, users)
   }
 
   suspend fun loadPage(

@@ -4,13 +4,24 @@ import dev.halim.shelfdroid.core.prefs.BookSort
 import dev.halim.shelfdroid.core.prefs.ChapterTimeDisplay
 import dev.halim.shelfdroid.core.prefs.DisplayPrefs
 import dev.halim.shelfdroid.core.prefs.LABEL_PROGRESS
+import dev.halim.shelfdroid.core.prefs.ListeningSessionPrefs
 import dev.halim.shelfdroid.core.prefs.PlayerPrefs
 import dev.halim.shelfdroid.core.prefs.PodcastSort
 import dev.halim.shelfdroid.core.prefs.SortOrder
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PrefsDefaultsTest {
+
+  @Test
+  fun listeningSessionPrefs_keepsPageSizeAndDropsLegacyUser() {
+    val json = """{"itemsPerPage":50,"defaultUserId":"old-user"}"""
+    val prefs = Json.decodeFromString<ListeningSessionPrefs>(json)
+
+    assertEquals(50, prefs.itemsPerPage)
+    assertEquals("""{"itemsPerPage":50}""", Json.encodeToString(prefs))
+  }
 
   @Test
   fun displayPrefs_defaultsPodcastLibraryToProgressDescending() {

@@ -59,7 +59,6 @@ fun SettingsScreen(
   onPlaybackClicked: () -> Unit = {},
   onNotificationClicked: () -> Unit = {},
   onPodcastClicked: () -> Unit = {},
-  onListeningSessionClicked: () -> Unit = {},
   changePassword: () -> Unit = {},
   onHomeClicked: () -> Unit = {},
   onLoggedOut: () -> Unit = {},
@@ -96,7 +95,6 @@ fun SettingsScreen(
       onPlaybackClicked = onPlaybackClicked,
       onNotificationClicked = onNotificationClicked,
       onPodcastClicked = onPodcastClicked,
-      onListeningSessionClicked = onListeningSessionClicked,
       changePassword = changePassword,
       onEvent = { settingsEvent -> viewModel.onEvent(settingsEvent) },
       searchTargetId = searchTargetId,
@@ -158,7 +156,6 @@ fun SettingsScreenContent(
   onPlaybackClicked: () -> Unit = {},
   onNotificationClicked: () -> Unit = {},
   onPodcastClicked: () -> Unit = {},
-  onListeningSessionClicked: () -> Unit = {},
   changePassword: () -> Unit = {},
   onHomeClicked: () -> Unit = {},
   onEvent: (SettingsEvent) -> Unit = {},
@@ -219,11 +216,6 @@ fun SettingsScreenContent(
               SettingsGroup(R.string.settings_listening) {
                 SettingsNavigationRow(R.string.notification, onNotificationClicked)
                 if (uiState.canDelete) SettingsNavigationRow(R.string.podcast, onPodcastClicked)
-                SettingsNavigationRow(
-                  R.string.settings_sessions,
-                  onListeningSessionClicked,
-                  stringResource(R.string.settings_sessions_hint),
-                )
                 SettingsNavigationRow(R.string.player, onPlayerClicked)
                 SettingsNavigationRow(R.string.playback, onPlaybackClicked)
               }

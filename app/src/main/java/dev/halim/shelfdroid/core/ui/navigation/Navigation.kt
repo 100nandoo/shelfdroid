@@ -64,7 +64,6 @@ import dev.halim.shelfdroid.core.ui.screen.serversettings.ServerSettingsScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.ServerGroups
 import dev.halim.shelfdroid.core.ui.screen.settings.SettingsScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.home.SettingsHomeScreen
-import dev.halim.shelfdroid.core.ui.screen.settings.listeningsession.SettingsListeningSessionScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.notification.SettingsNotificationScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.player.SettingsPlayerScreen
 import dev.halim.shelfdroid.core.ui.screen.settings.podcast.SettingsPodcastScreen
@@ -191,7 +190,6 @@ private fun ColumnScope.NavHostContainer(
                 onPlaybackClicked = { navigator.navigate(SettingsPlayback) },
                 onNotificationClicked = { navigator.navigate(SettingsNotification) },
                 onPodcastClicked = { navigator.navigate(SettingsPodcast) },
-                onListeningSessionClicked = { navigator.navigate(SettingsListeningSession) },
                 changePassword = { navigator.navigate(ChangePassword) },
                 onLoggedOut = onLoggedOut,
               )
@@ -358,9 +356,6 @@ private fun ColumnScope.NavHostContainer(
       }
       entry<SettingsPodcast> {
         Nav3ScreenWrapper(sharedTransitionScope) { SettingsPodcastScreen() }
-      }
-      entry<SettingsListeningSession> {
-        Nav3ScreenWrapper(sharedTransitionScope) { SettingsListeningSessionScreen() }
       }
       entry<ListeningSession> {
         Nav3ScreenWrapper(sharedTransitionScope) {

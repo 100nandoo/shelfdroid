@@ -44,7 +44,7 @@ Keep existing permission checks and dedicated administration screens.
 | --- | --- |
 | Account | User identity, role, change password, re-login, log out |
 | Version | App version |
-| Listening | Notification, Podcast, Listening session preferences, Player, Playback |
+| Listening | Notification, Podcast, Player, Playback |
 | Personalization | Open Server by default, Home screen, Widget |
 | Appearance | Dark mode, dynamic theme |
 
@@ -55,8 +55,8 @@ Keep existing permission checks and dedicated administration screens.
 | Activity | Open sessions, Listening sessions |
 | Management | API keys, Authentication, Users, Libraries, Server settings |
 
-Use Listening session preferences to set the default user and page size. Listening
-sessions in Server opens the history administrators can filter and manage.
+Listening sessions in Server opens with all users selected. Administrators can
+filter by user and change the page size. Only the page size is saved.
 
 ## Visual details
 

@@ -92,7 +92,6 @@ flowchart LR
     SettingsPlayer["Player settings"]
     SettingsNotification["Notification settings"]
     SettingsPodcast["Podcast settings"]
-    SettingsListeningSession["Listening session settings"]
 
     L --> H
     H --> S
@@ -108,7 +107,6 @@ flowchart LR
     S --> SettingsPlayer
     S --> SettingsNotification
     S --> SettingsPodcast
-    S --> SettingsListeningSession
     S --> ChangePassword
 
 class H,P,B,E primary;

@@ -47,8 +47,6 @@ enum class SettingsSearchDestination {
 
 @Serializable data object SettingsPodcast : ShelfNavKey
 
-@Serializable data object SettingsListeningSession : ShelfNavKey
-
 @Serializable data class SearchPodcast(val libraryId: String) : ShelfNavKey
 
 @Serializable data class AddPodcast(val payload: PodcastSourceFeedNavPayload) : ShelfNavKey
