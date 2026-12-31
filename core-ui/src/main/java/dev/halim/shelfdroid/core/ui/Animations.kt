@@ -61,7 +61,8 @@ val LocalAnimatedContentScope =
   staticCompositionLocalOf<AnimatedContentScope> { error("AnimatedContentScope not provided") }
 
 @Composable
-fun Modifier.mySharedBound(id: String): Modifier {
+fun Modifier.mySharedBound(id: String, enabled: Boolean = true): Modifier {
+  if (!enabled) return this
   val sharedTransitionScope = LocalSharedTransitionScope.current
   val animatedContentScope = LocalAnimatedContentScope.current
   return with(sharedTransitionScope) {

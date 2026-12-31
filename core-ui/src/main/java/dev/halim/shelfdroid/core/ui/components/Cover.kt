@@ -51,23 +51,24 @@ fun Cover(
   textColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
   fontSize: TextUnit = 14.sp,
   cover: String,
-  animationKey: String = Animations.coverKey(cover),
+  animationKey: String? = Animations.coverKey(cover),
   shape: Shape = RoundedCornerShape(8.dp, 8.dp),
 ) {
-  val sharedTransitionScope = LocalSharedTransitionScope.current
-
-  with(sharedTransitionScope) {
-    val animatedModifier = modifier.mySharedElement(animationKey, OverlayClip(shape))
-
-    CoverNoAnimation(
-      modifier = animatedModifier,
-      background = background,
-      textColor = textColor,
-      fontSize = fontSize,
-      coverUrl = cover,
-      shape = shape,
-    )
-  }
+  val animatedModifier =
+    if (animationKey == null) modifier
+    else {
+      with(LocalSharedTransitionScope.current) {
+        modifier.mySharedElement(animationKey, OverlayClip(shape))
+      }
+    }
+  CoverNoAnimation(
+    modifier = animatedModifier,
+    background = background,
+    textColor = textColor,
+    fontSize = fontSize,
+    coverUrl = cover,
+    shape = shape,
+  )
 }
 
 @Composable

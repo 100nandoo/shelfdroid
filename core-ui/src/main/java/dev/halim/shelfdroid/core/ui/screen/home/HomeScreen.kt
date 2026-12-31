@@ -36,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -67,12 +66,6 @@ import dev.halim.shelfdroid.core.ui.preview.ShelfDroidPreview
 import dev.halim.shelfdroid.core.ui.screen.GenericMessageScreen
 import dev.halim.shelfdroid.core.ui.screen.home.item.HomeItem
 import dev.halim.shelfdroid.core.ui.screen.home.item.HomeItemBottomSheet
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeFormatterBuilder
-import java.time.format.FormatStyle
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 @Composable
@@ -379,6 +372,10 @@ fun LibraryContent(
   val savedFilter = prefs.displayPrefs.filter
   var quickFilter by rememberSaveable(id, savedFilter) { mutableStateOf<Filter?>(null) }
   val displayPrefs = prefs.displayPrefs.copy(filter = quickFilter ?: savedFilter)
+  val dates = rememberLibraryDateFormatters()
+  val addedLabel = stringResource(R.string.added_date)
+  val unknownDate = stringResource(R.string.unknown_added_date)
+  val noProgress = stringResource(R.string.no_progress_yet)
   val unknownDuration = stringResource(R.string.unknown_duration)
   val listView = displayPrefs.listView
   val columnCount = remember(listView) { if (listView) 1 else 3 }
@@ -478,8 +475,10 @@ fun LibraryContent(
         title = book.title,
         secondaryText =
           when (displayPrefs.bookSort) {
-            BookSort.AddedAt -> addedDateSecondaryText(book.addedAt)
-            BookSort.Progress -> progressLastUpdatedSecondaryText(book.progressLastUpdate)
+            BookSort.AddedAt ->
+              dates.formatAddedDateSecondaryText(book.addedAt, addedLabel, unknownDate)
+            BookSort.Progress ->
+              dates.formatProgressLastUpdatedSecondaryText(book.progressLastUpdate, noProgress)
             else -> book.secondaryText(displayPrefs.bookSort, unknownDuration)
           },
         cover = book.cover,
@@ -498,8 +497,10 @@ fun LibraryContent(
         title = podcast.title,
         secondaryText =
           when (displayPrefs.podcastSort) {
-            PodcastSort.AddedAt -> addedDateSecondaryText(podcast.addedAt)
-            PodcastSort.Progress -> progressLastUpdatedSecondaryText(podcast.progressLastUpdate)
+            PodcastSort.AddedAt ->
+              dates.formatAddedDateSecondaryText(podcast.addedAt, addedLabel, unknownDate)
+            PodcastSort.Progress ->
+              dates.formatProgressLastUpdatedSecondaryText(podcast.progressLastUpdate, noProgress)
             else -> podcast.secondaryText(displayPrefs.podcastSort)
           },
         cover = podcast.cover,
@@ -512,79 +513,6 @@ fun LibraryContent(
       }
     }
   }
-}
-
-private const val ADDED_DATE_PATTERN = "d MMM yyyy"
-
-internal fun formatAddedDate(
-  addedAt: Long,
-  locale: Locale = Locale.getDefault(),
-  zoneId: ZoneId = ZoneId.systemDefault(),
-): String? {
-  if (addedAt <= 0L) return null
-
-  return Instant.ofEpochMilli(addedAt)
-    .atZone(zoneId)
-    .format(DateTimeFormatter.ofPattern(ADDED_DATE_PATTERN, locale))
-}
-
-internal fun formatAddedDateSecondaryText(
-  addedAt: Long,
-  addedDateLabel: String,
-  unknownAddedDate: String,
-  locale: Locale = Locale.getDefault(),
-  zoneId: ZoneId = ZoneId.systemDefault(),
-): String {
-  val formattedDate = formatAddedDate(addedAt, locale, zoneId)
-  return formattedDate?.let { String.format(Locale.ROOT, addedDateLabel, it) } ?: unknownAddedDate
-}
-
-@Composable
-private fun addedDateSecondaryText(addedAt: Long): String {
-  val locale = LocalConfiguration.current.locales[0]
-  return formatAddedDateSecondaryText(
-    addedAt = addedAt,
-    addedDateLabel = stringResource(R.string.added_date),
-    unknownAddedDate = stringResource(R.string.unknown_added_date),
-    locale = locale,
-  )
-}
-
-private fun progressLastUpdatedFormatter(locale: Locale): DateTimeFormatter {
-  return DateTimeFormatterBuilder()
-    .appendLocalized(FormatStyle.MEDIUM, FormatStyle.SHORT)
-    .toFormatter(locale)
-}
-
-internal fun formatProgressLastUpdated(
-  lastUpdate: Long,
-  locale: Locale = Locale.getDefault(),
-  zoneId: ZoneId = ZoneId.systemDefault(),
-): String? {
-  if (lastUpdate <= 0L) return null
-
-  return Instant.ofEpochMilli(lastUpdate)
-    .atZone(zoneId)
-    .format(progressLastUpdatedFormatter(locale))
-}
-
-internal fun formatProgressLastUpdatedSecondaryText(
-  lastUpdate: Long,
-  noProgressYet: String,
-  locale: Locale = Locale.getDefault(),
-  zoneId: ZoneId = ZoneId.systemDefault(),
-): String {
-  return formatProgressLastUpdated(lastUpdate, locale, zoneId) ?: noProgressYet
-}
-
-@Composable
-private fun progressLastUpdatedSecondaryText(lastUpdate: Long): String {
-  val locale = LocalConfiguration.current.locales[0]
-  return formatProgressLastUpdatedSecondaryText(
-    lastUpdate = lastUpdate,
-    noProgressYet = stringResource(R.string.no_progress_yet),
-    locale = locale,
-  )
 }
 
 internal fun BookUiState.secondaryText(

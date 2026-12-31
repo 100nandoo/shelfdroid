@@ -4,6 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onVisibilityChanged
 import dev.halim.shelfdroid.core.ui.preview.Defaults.HOME_BOOKS
 import dev.halim.shelfdroid.core.ui.preview.Defaults.HOME_PODCASTS
 import dev.halim.shelfdroid.core.ui.preview.LazyGridItemPreviewWrapper
@@ -20,8 +26,17 @@ fun LazyGridItemScope.HomeItem(
   onClick: () -> Unit,
   onLongClick: () -> Unit,
 ) {
+  var hasBeenVisible by remember(id) { mutableStateOf(false) }
+  val visibilityModifier =
+    if (hasBeenVisible) Modifier
+    else
+      Modifier.onVisibilityChanged(minFractionVisible = 0f) { visible ->
+        if (visible) hasBeenVisible = true
+      }
   if (listView) {
     HomeItemList(
+      modifier = visibilityModifier,
+      transitionsEnabled = hasBeenVisible,
       id = id,
       title = title,
       secondaryText = secondaryText,
@@ -32,6 +47,8 @@ fun LazyGridItemScope.HomeItem(
     )
   } else {
     HomeItemGrid(
+      modifier = visibilityModifier,
+      transitionsEnabled = hasBeenVisible,
       id = id,
       title = title,
       secondaryText = secondaryText,

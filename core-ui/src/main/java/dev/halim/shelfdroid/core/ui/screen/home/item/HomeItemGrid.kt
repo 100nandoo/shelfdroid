@@ -42,21 +42,28 @@ fun LazyGridItemScope.HomeItemGrid(
   onClick: () -> Unit,
   onLongClick: () -> Unit,
   unfinishedEpisodeCount: Int = 0,
+  modifier: Modifier = Modifier,
+  transitionsEnabled: Boolean = true,
 ) {
   val sharedTransitionScope = LocalSharedTransitionScope.current
 
   with(sharedTransitionScope) {
     Card(
       modifier =
-        Modifier.animateItem()
-          .mySharedBound(Animations.containerKey(id))
+        modifier
+          .animateItem()
+          .mySharedBound(Animations.containerKey(id), transitionsEnabled)
           .padding(4.dp)
           .combinedClickable(onLongClick = onLongClick, onClick = onClick),
       shape = RoundedCornerShape(8.dp),
     ) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.BottomEnd, modifier = Modifier.fillMaxWidth()) {
-          Cover(Modifier.fillMaxWidth(), cover = cover)
+          Cover(
+            Modifier.fillMaxWidth(),
+            cover = cover,
+            animationKey = if (transitionsEnabled) Animations.coverKey(id) else null,
+          )
           if (unfinishedEpisodeCount > 0) {
             UnreadEpisodeCount(
               modifier = Modifier.size(40.dp).padding(8.dp),
@@ -73,7 +80,7 @@ fun LazyGridItemScope.HomeItemGrid(
           textAlign = TextAlign.Center,
           color = MaterialTheme.colorScheme.onSurface,
           modifier =
-            Modifier.mySharedBound(Animations.titleKey(id, title))
+            Modifier.mySharedBound(Animations.titleKey(id, title), transitionsEnabled)
               .padding(horizontal = 8.dp)
               .padding(top = 8.dp),
         )
@@ -86,8 +93,8 @@ fun LazyGridItemScope.HomeItemGrid(
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.Center,
           modifier =
-            Modifier.mySharedBound(Animations.authorKey(id, secondaryText))
-              .skipToLookaheadSize()
+            Modifier.mySharedBound(Animations.authorKey(id, secondaryText), transitionsEnabled)
+              .then(if (transitionsEnabled) Modifier.skipToLookaheadSize() else Modifier)
               .padding(horizontal = 8.dp)
               .padding(top = 4.dp, bottom = 8.dp),
         )

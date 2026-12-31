@@ -178,7 +178,7 @@ class HomeScreenSortTest {
 
     assertEquals(
       "7 Jan 2026",
-      formatAddedDate(addedAt, locale = Locale.ENGLISH, zoneId = ZoneId.of("UTC")),
+      LibraryDateFormatters(Locale.ENGLISH).formatAddedDate(addedAt, zoneId = ZoneId.of("UTC")),
     )
   }
 
@@ -189,7 +189,7 @@ class HomeScreenSortTest {
 
     assertEquals(
       "27 Dec 2025",
-      formatAddedDate(addedAt, locale = Locale.ENGLISH, zoneId = ZoneId.of("UTC")),
+      LibraryDateFormatters(Locale.ENGLISH).formatAddedDate(addedAt, zoneId = ZoneId.of("UTC")),
     )
   }
 
@@ -199,7 +199,8 @@ class HomeScreenSortTest {
 
     assertEquals(
       "8 Jan 2026",
-      formatAddedDate(addedAt, locale = Locale.ENGLISH, zoneId = ZoneId.of("Asia/Singapore")),
+      LibraryDateFormatters(Locale.ENGLISH)
+        .formatAddedDate(addedAt, zoneId = ZoneId.of("Asia/Singapore")),
     )
   }
 
@@ -207,13 +208,13 @@ class HomeScreenSortTest {
   fun formatAddedDateSecondaryText_whenTimestampIsMissing_usesUnknownText() {
     assertEquals(
       "Unknown",
-      formatAddedDateSecondaryText(
-        addedAt = 0,
-        addedDateLabel = "Added %1\$s",
-        unknownAddedDate = "Unknown",
-        locale = Locale.ENGLISH,
-        zoneId = ZoneId.of("UTC"),
-      ),
+      LibraryDateFormatters(Locale.ENGLISH)
+        .formatAddedDateSecondaryText(
+          addedAt = 0,
+          addedDateLabel = "Added %1\$s",
+          unknownAddedDate = "Unknown",
+          zoneId = ZoneId.of("UTC"),
+        ),
     )
   }
 
@@ -224,13 +225,13 @@ class HomeScreenSortTest {
 
     assertEquals(
       "Added 27 Dec 2025",
-      formatAddedDateSecondaryText(
-        addedAt = addedAt,
-        addedDateLabel = "Added %1\$s",
-        unknownAddedDate = "Unknown",
-        locale = Locale.ENGLISH,
-        zoneId = ZoneId.of("UTC"),
-      ),
+      LibraryDateFormatters(Locale.ENGLISH)
+        .formatAddedDateSecondaryText(
+          addedAt = addedAt,
+          addedDateLabel = "Added %1\$s",
+          unknownAddedDate = "Unknown",
+          zoneId = ZoneId.of("UTC"),
+        ),
     )
   }
 
@@ -248,13 +249,13 @@ class HomeScreenSortTest {
       book.secondaryText(
         BookSort.AddedAt,
         "Unknown",
-        formatAddedDateSecondaryText(
-          addedAt = book.addedAt,
-          addedDateLabel = "Added %1\$s",
-          unknownAddedDate = "Unknown",
-          locale = Locale.ENGLISH,
-          zoneId = ZoneId.of("UTC"),
-        ),
+        LibraryDateFormatters(Locale.ENGLISH)
+          .formatAddedDateSecondaryText(
+            addedAt = book.addedAt,
+            addedDateLabel = "Added %1\$s",
+            unknownAddedDate = "Unknown",
+            zoneId = ZoneId.of("UTC"),
+          ),
       ),
     )
   }
@@ -266,7 +267,8 @@ class HomeScreenSortTest {
 
     assertEquals(
       "Jan 7, 2026, 12:34\u202fPM",
-      formatProgressLastUpdated(lastUpdate, locale = Locale.US, zoneId = ZoneId.of("UTC")),
+      LibraryDateFormatters(Locale.US)
+        .formatProgressLastUpdated(lastUpdate, zoneId = ZoneId.of("UTC")),
     )
   }
 
@@ -276,11 +278,11 @@ class HomeScreenSortTest {
 
     assertEquals(
       "Jan 8, 2026, 7:30\u202fAM",
-      formatProgressLastUpdated(
-        lastUpdate,
-        locale = Locale.US,
-        zoneId = ZoneId.of("Asia/Singapore"),
-      ),
+      LibraryDateFormatters(Locale.US)
+        .formatProgressLastUpdated(
+          lastUpdate,
+          zoneId = ZoneId.of("Asia/Singapore"),
+        ),
     )
   }
 
@@ -288,12 +290,12 @@ class HomeScreenSortTest {
   fun formatProgressLastUpdatedSecondaryText_whenTimestampIsMissing_usesFallback() {
     assertEquals(
       "No progress yet",
-      formatProgressLastUpdatedSecondaryText(
-        lastUpdate = 0L,
-        noProgressYet = "No progress yet",
-        locale = Locale.US,
-        zoneId = ZoneId.of("UTC"),
-      ),
+      LibraryDateFormatters(Locale.US)
+        .formatProgressLastUpdatedSecondaryText(
+          lastUpdate = 0L,
+          noProgressYet = "No progress yet",
+          zoneId = ZoneId.of("UTC"),
+        ),
     )
   }
 
@@ -352,13 +354,13 @@ class HomeScreenSortTest {
       "Added 27 Dec 2025",
       podcast.secondaryText(
         PodcastSort.AddedAt,
-        formatAddedDateSecondaryText(
-          addedAt = podcast.addedAt,
-          addedDateLabel = "Added %1\$s",
-          unknownAddedDate = "Unknown",
-          locale = Locale.ENGLISH,
-          zoneId = ZoneId.of("UTC"),
-        ),
+        LibraryDateFormatters(Locale.ENGLISH)
+          .formatAddedDateSecondaryText(
+            addedAt = podcast.addedAt,
+            addedDateLabel = "Added %1\$s",
+            unknownAddedDate = "Unknown",
+            zoneId = ZoneId.of("UTC"),
+          ),
       ),
     )
   }

@@ -36,6 +36,7 @@ fun LibraryItemHeader(
   onClick: (() -> Unit)? = null,
   onLongClick: (() -> Unit)? = null,
   unfinishedEpisodeCount: Int = 0,
+  transitionsEnabled: Boolean = true,
 ) {
   val isClickable = onClick != null && onLongClick != null
 
@@ -46,7 +47,7 @@ fun LibraryItemHeader(
       modifier =
         Modifier.height(88.dp)
           .fillMaxWidth()
-          .mySharedBound(Animations.containerKey(id))
+          .mySharedBound(Animations.containerKey(id), transitionsEnabled)
           .then(
             if (isClickable) {
               Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
@@ -60,7 +61,7 @@ fun LibraryItemHeader(
         Modifier.fillMaxHeight().padding(end = 12.dp),
         cover = cover,
         shape = RoundedCornerShape(4.dp),
-        animationKey = Animations.coverKey(id),
+        animationKey = if (transitionsEnabled) Animations.coverKey(id) else null,
       )
       Column(Modifier.fillMaxWidth().weight(1f)) {
         Text(
@@ -70,7 +71,7 @@ fun LibraryItemHeader(
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.Center,
           color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.mySharedBound(Animations.titleKey(id, title)),
+          modifier = Modifier.mySharedBound(Animations.titleKey(id, title), transitionsEnabled),
         )
         Text(
           text = author,
@@ -79,7 +80,9 @@ fun LibraryItemHeader(
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.Center,
-          modifier = Modifier.mySharedBound(Animations.authorKey(id, author)).skipToLookaheadSize(),
+          modifier =
+            Modifier.mySharedBound(Animations.authorKey(id, author), transitionsEnabled)
+              .then(if (transitionsEnabled) Modifier.skipToLookaheadSize() else Modifier),
         )
       }
       if (unfinishedEpisodeCount > 0) {

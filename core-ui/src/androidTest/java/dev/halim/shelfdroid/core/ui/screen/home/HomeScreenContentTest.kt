@@ -2,6 +2,7 @@ package dev.halim.shelfdroid.core.ui.screen.home
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertCountEquals
@@ -30,7 +31,10 @@ import dev.halim.shelfdroid.core.prefs.UserPrefs
 import dev.halim.shelfdroid.core.ui.preview.AnimatedPreviewWrapper
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +44,26 @@ import org.junit.runner.RunWith
 class HomeScreenContentTest {
 
   @get:Rule val composeRule = createComposeRule()
+
+  @Test
+  fun dateFormattersAreReusedUntilLocaleChanges() {
+    val locale = mutableStateOf(Locale.US)
+    val refresh = mutableStateOf(false)
+    lateinit var current: LibraryDateFormatters
+    composeRule.setContent {
+      val currentLocale = locale.value
+      refresh.value
+      val dates = rememberLibraryDateFormatters(currentLocale)
+      SideEffect { current = dates }
+    }
+    val first = composeRule.runOnIdle { current }
+    composeRule.runOnIdle { refresh.value = true }
+    composeRule.runOnIdle {
+      assertSame(first, current)
+      locale.value = Locale.FRANCE
+    }
+    composeRule.runOnIdle { assertNotSame(first, current) }
+  }
 
   @Test
   fun emptyCatalog_keepsLibraryAdminReachableForAdmins() {

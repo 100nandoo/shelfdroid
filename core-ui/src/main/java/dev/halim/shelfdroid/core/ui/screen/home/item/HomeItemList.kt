@@ -24,9 +24,11 @@ fun LazyGridItemScope.HomeItemList(
   onClick: () -> Unit,
   onLongClick: () -> Unit,
   unfinishedEpisodeCount: Int = 0,
+  modifier: Modifier = Modifier,
+  transitionsEnabled: Boolean = true,
 ) {
   LibraryItemHeader(
-    Modifier.animateItem().padding(horizontal = 16.dp),
+    modifier.animateItem().padding(horizontal = 16.dp),
     id,
     title,
     secondaryText,
@@ -34,6 +36,7 @@ fun LazyGridItemScope.HomeItemList(
     onClick,
     onLongClick,
     unfinishedEpisodeCount,
+    transitionsEnabled = transitionsEnabled,
   )
 }
 

@@ -7,12 +7,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.halim.shelfdroid.core.LogLevel
 import dev.halim.shelfdroid.core.data.screen.logs.LogsUiState
@@ -63,43 +64,26 @@ private fun LogLevelText(logLevel: LogLevel) {
   }
 }
 
+private val logHighlight = Regex("""\[.*?\]|".*?"""")
+
 @Composable
 private fun buildLogMessage(message: String): AnnotatedString {
-  val primary = MaterialTheme.colorScheme.primary
-  val tertiary = MaterialTheme.colorScheme.tertiary
-  val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+  val colors = MaterialTheme.colorScheme
+  return remember(message, colors.primary, colors.tertiary) {
+    highlightLogMessage(message, colors.primary, colors.tertiary)
+  }
+}
 
-  return buildAnnotatedString {
-    val tagRegex = "\\[.*?\\]".toRegex()
-    val quoteRegex = "\".*?\"".toRegex()
-
-    var currentIndex = 0
-
-    val matches =
-      (tagRegex.findAll(message) + quoteRegex.findAll(message)).sortedBy { it.range.first }
-
-    matches.forEach { match ->
-      // Normal text before match
-      if (currentIndex < match.range.first) {
-        append(message.substring(currentIndex, match.range.first))
-      }
-
-      val color =
-        when {
-          match.value.startsWith("[") -> primary
-          match.value.startsWith("\"") -> tertiary
-          else -> onSurfaceVariant
-        }
-
-      withStyle(style = SpanStyle(color = color)) { append(match.value) }
-
-      currentIndex = match.range.last + 1
-    }
-
-    // Remaining text
-    if (currentIndex < message.length) {
-      append(message.substring(currentIndex))
-    }
+internal fun highlightLogMessage(
+  message: String,
+  tagColor: Color,
+  quoteColor: Color,
+): AnnotatedString = buildAnnotatedString {
+  append(message)
+  logHighlight.findAll(message).forEach { match ->
+    val start = match.range.first
+    val color = if (message[start] == '[') tagColor else quoteColor
+    addStyle(SpanStyle(color = color), start, match.range.last + 1)
   }
 }
 
