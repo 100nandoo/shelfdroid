@@ -7,9 +7,13 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import dev.halim.shelfdroid.core.PlayerState
 import dev.halim.shelfdroid.core.PlayerUiState
 import dev.halim.shelfdroid.core.ui.navigation.Home
@@ -50,6 +54,48 @@ class PlayerHandlerTest {
     }
     rule.runOnIdle { route.value = Home(fromLogin = false) }
     rule.runOnIdle { assertEquals(emptyList<PlayerEvent>(), events) }
+  }
+
+  @Test
+  fun swipeDownCollapsesMiniPlayerAndTapRestoresIt() {
+    state.value = PlayerUiState(id = "book", title = "Test title", state = PlayerState.Small)
+    rule.setContent {
+      SharedTransitionLayout {
+        PlayerHandler(route.value, this, state) { event ->
+          val next =
+            when (event) {
+              PlayerEvent.Collapse -> PlayerState.Collapsed
+              PlayerEvent.Small -> PlayerState.Small
+              else -> error("Unexpected event: $event")
+            }
+          state.value = state.value.copy(state = next)
+        }
+      }
+    }
+    val title = rule.onNodeWithText("Test title")
+    title.performTouchInput { swipeDown() }
+    rule.onNodeWithContentDescription("Show mini player").performClick()
+    title.assertIsDisplayed()
+  }
+
+  @Test
+  fun collapsedHandleRestoresByTapOrSwipeOnlyOnPlayerRoutes() {
+    state.value = PlayerUiState(id = "book", state = PlayerState.Collapsed)
+    showPlayer()
+    val handle = rule.onNodeWithContentDescription("Show mini player")
+    handle.assertIsDisplayed()
+    rule.runOnIdle { route.value = Settings }
+    handle.assertDoesNotExist()
+    rule.runOnIdle { route.value = Home(fromLogin = false) }
+    handle.performClick()
+    handle.performTouchInput { swipeUp() }
+    rule.runOnIdle {
+      assertEquals(listOf(PlayerEvent.Small, PlayerEvent.Small), events)
+      state.value = state.value.copy(id = "")
+    }
+    handle.assertDoesNotExist()
+    rule.runOnIdle { state.value = PlayerUiState(id = "book", state = PlayerState.Hidden(Error())) }
+    handle.assertDoesNotExist()
   }
 
   @Test

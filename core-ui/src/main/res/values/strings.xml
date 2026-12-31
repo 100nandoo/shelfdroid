@@ -641,6 +641,7 @@
     <string name="media_notification_player_presentation">Player presentation</string>
     <string name="media_notification_buttons">Notification buttons</string>
     <string name="expanded_player">Expanded player</string>
+    <string name="show_mini_player">Show mini player</string>
     <string name="mini_player">Mini player</string>
     <string name="media_notification_home">Home</string>
     <string name="media_details">Media details</string>

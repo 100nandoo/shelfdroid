@@ -29,6 +29,32 @@ import org.mockito.Mockito.`when`
 class PlayerControllerPlaybackTest {
 
   @Test
+  fun collapsingAndRestoringChangesOnlyPresentation() {
+    val store = mock(PlayerStore::class.java)
+    val initial = PlayerUiState(id = "book", state = PlayerState.Small, currentTime = 42.0)
+    val uiState = MutableStateFlow(initial)
+    `when`(store.uiState).thenReturn(uiState)
+    val scope = CoroutineScope(Dispatchers.Unconfined)
+    val controller =
+      PlayerController(
+        mediaControl = Lazy<MediaControllerManager> { error("Unused") },
+        playerRepository = mock(PlayerRepository::class.java),
+        playerStore = store,
+        scope = scope,
+        mainScope = scope,
+      )
+    for (playing in listOf(false, true)) {
+      val playback = initial.copy(playPause = initial.playPause.copy(isPlaying = playing))
+      uiState.value = playback
+      controller.onEvent(PlayerEvent.Collapse)
+      assertEquals(playback.copy(state = PlayerState.Collapsed), uiState.value)
+      controller.onEvent(PlayerEvent.Small)
+      assertEquals(playback, uiState.value)
+    }
+    verify(store, never()).playContent()
+  }
+
+  @Test
   fun invalidChapterDoesNotStartPlayback() {
     val repository = mock(PlayerRepository::class.java)
     val store = mock(PlayerStore::class.java)

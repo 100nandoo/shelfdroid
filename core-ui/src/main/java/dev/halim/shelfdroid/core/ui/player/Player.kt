@@ -116,20 +116,24 @@ internal fun Player(
           PlayerState.TempHidden,
           PlayerState.Big -> {}
           PlayerState.Small -> onEvent(PlayerEvent.Big)
+          PlayerState.Collapsed -> onEvent(PlayerEvent.Small)
         }
       }
       val onSwipeDown = {
         when (targetState) {
           PlayerState.Small -> {
-            onEvent(PlayerEvent.Hidden)
+            onEvent(PlayerEvent.Collapse)
           }
           PlayerState.Big -> onEvent(PlayerEvent.Small)
           is PlayerState.Hidden,
+          PlayerState.Collapsed,
           PlayerState.TempHidden -> {}
         }
       }
       Column {
         when (targetState) {
+          PlayerState.Collapsed ->
+            CollapsedPlayerHandle(uiState.value.id, uiState.value.playPause.isPlaying, onSwipeUp)
           PlayerState.Small -> {
             val content = uiState.value
             SmallPlayerContent(

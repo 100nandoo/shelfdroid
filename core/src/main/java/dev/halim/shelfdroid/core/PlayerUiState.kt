@@ -11,6 +11,8 @@ sealed interface PlayerState {
   data object Big : PlayerState
 
   data object Small : PlayerState
+
+  data object Collapsed : PlayerState
 }
 
 sealed interface MediaStructure {

@@ -40,8 +40,8 @@ internal fun PlayerHandler(
   onEvent: (PlayerEvent) -> Unit,
 ) {
   val playerState by remember(uiState) { derivedStateOf { uiState.value.state } }
-  LaunchedEffect(currentKey, playerState) {
-    val isVisibleRoute = isPlayerVisibleDestination(currentKey)
+  val isVisibleRoute = isPlayerVisibleDestination(currentKey)
+  LaunchedEffect(isVisibleRoute, playerState) {
     when {
       !isVisibleRoute && (playerState == PlayerState.Big || playerState == PlayerState.Small) ->
         onEvent(PlayerEvent.TempHidden)
@@ -49,6 +49,8 @@ internal fun PlayerHandler(
     }
   }
 
+  if (playerState == PlayerState.Collapsed && (!isVisibleRoute || uiState.value.id.isBlank()))
+    return
   Player(sharedTransitionScope, uiState, playerState, onEvent)
 }
 

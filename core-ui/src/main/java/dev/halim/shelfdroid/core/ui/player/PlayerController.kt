@@ -165,7 +165,7 @@ constructor(
       PlayerEvent.Big -> uiState.update { it.copy(state = PlayerState.Big) }
       PlayerEvent.Small -> uiState.update { it.copy(state = PlayerState.Small) }
       PlayerEvent.TempHidden -> uiState.update { it.copy(state = PlayerState.TempHidden) }
-      PlayerEvent.Hidden -> uiState.update { it.copy(state = Hidden()) }
+      PlayerEvent.Collapse -> uiState.update { it.copy(state = PlayerState.Collapsed) }
       PlayerEvent.Logout -> logout()
     }
   }
@@ -251,5 +251,5 @@ sealed interface PlayerEvent {
 
   data object TempHidden : PlayerEvent
 
-  data object Hidden : PlayerEvent
+  data object Collapse : PlayerEvent
 }
