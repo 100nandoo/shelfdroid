@@ -3,8 +3,13 @@ package dev.halim.shelfdroid.core.ui.player
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.halim.shelfdroid.core.PlayerState
+import dev.halim.shelfdroid.core.PlayerUiState
 import dev.halim.shelfdroid.core.ui.navigation.Book
 import dev.halim.shelfdroid.core.ui.navigation.Episode
 import dev.halim.shelfdroid.core.ui.navigation.Home
@@ -19,23 +24,32 @@ fun PlayerHandler(
   playerStore: PlayerStore,
   playerController: PlayerController,
 ) {
-  val uiState = playerStore.uiState.collectAsStateWithLifecycle()
+  PlayerHandler(
+    currentKey,
+    sharedTransitionScope,
+    playerStore.uiState.collectAsStateWithLifecycle(),
+    playerController::onEvent,
+  )
+}
 
-  LaunchedEffect(currentKey, uiState.value.state) {
+@Composable
+internal fun PlayerHandler(
+  currentKey: ShelfNavKey?,
+  sharedTransitionScope: SharedTransitionScope,
+  uiState: State<PlayerUiState>,
+  onEvent: (PlayerEvent) -> Unit,
+) {
+  val playerState by remember(uiState) { derivedStateOf { uiState.value.state } }
+  LaunchedEffect(currentKey, playerState) {
     val isVisibleRoute = isPlayerVisibleDestination(currentKey)
     when {
-      !isVisibleRoute && uiState.value.state in setOf(PlayerState.Big, PlayerState.Small) ->
-        playerController.onEvent(PlayerEvent.TempHidden)
-      isVisibleRoute && uiState.value.state == PlayerState.TempHidden ->
-        playerController.onEvent(PlayerEvent.Small)
+      !isVisibleRoute && (playerState == PlayerState.Big || playerState == PlayerState.Small) ->
+        onEvent(PlayerEvent.TempHidden)
+      isVisibleRoute && playerState == PlayerState.TempHidden -> onEvent(PlayerEvent.Small)
     }
   }
 
-  Player(
-    sharedTransitionScope = sharedTransitionScope,
-    playerStore = playerStore,
-    playerController = playerController,
-  )
+  Player(sharedTransitionScope, uiState, playerState, onEvent)
 }
 
 fun isPlayerVisibleDestination(key: ShelfNavKey?): Boolean {

@@ -2,7 +2,6 @@ package dev.halim.shelfdroid.core.ui.player
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.animate
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,12 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.snapshotFlow
 import dev.halim.shelfdroid.core.PlayerState
+import dev.halim.shelfdroid.core.PlayerUiState
 import dev.halim.shelfdroid.core.ui.LocalAnimatedContentScope
 import dev.halim.shelfdroid.core.ui.LocalSharedTransitionScope
 import dev.halim.shelfdroid.core.ui.player.bigplayer.BigPlayerContent
-import dev.halim.shelfdroid.media.playback.PlayerStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -36,15 +36,13 @@ internal fun shouldCollapsePlayerDrag(progress: Float, velocity: Float): Boolean
   return progress >= PlayerCollapseThreshold || velocity >= PlayerCollapseFlingVelocity
 }
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun Player(
+internal fun Player(
   sharedTransitionScope: SharedTransitionScope,
-  playerStore: PlayerStore,
-  playerController: PlayerController,
+  uiState: State<PlayerUiState>,
+  playerState: PlayerState,
+  onEvent: (PlayerEvent) -> Unit,
 ) {
-  val uiState = playerStore.uiState.collectAsStateWithLifecycle()
-  val playerState = uiState.value.state
   val transitionState = remember { SeekableTransitionState(playerState) }
   val transition = rememberTransition(transitionState, label = "player")
   val compositionScope = rememberCoroutineScope()
@@ -82,7 +80,7 @@ fun Player(
       }
       if (latestPlayerState == PlayerState.Big) {
         transitionState.animateTo(PlayerState.Small)
-        playerController.onEvent(PlayerEvent.Small)
+        onEvent(PlayerEvent.Small)
       }
     } catch (exception: CancellationException) {
       if (latestPlayerState == PlayerState.Big) {
@@ -98,9 +96,12 @@ fun Player(
     }
   }
 
-  LaunchedEffect(isDraggingPlayer, dragProgress) {
-    if (isDraggingPlayer) {
-      transitionState.seekTo(dragProgress, PlayerState.Small)
+  if (isDraggingPlayer) {
+    LaunchedEffect(transitionState) {
+      snapshotFlow { dragProgress }
+        .collect { progress ->
+          if (isDraggingPlayer) transitionState.seekTo(progress, PlayerState.Small)
+        }
     }
   }
 
@@ -114,15 +115,15 @@ fun Player(
           is PlayerState.Hidden,
           PlayerState.TempHidden,
           PlayerState.Big -> {}
-          PlayerState.Small -> playerController.onEvent(PlayerEvent.Big)
+          PlayerState.Small -> onEvent(PlayerEvent.Big)
         }
       }
       val onSwipeDown = {
         when (targetState) {
           PlayerState.Small -> {
-            playerController.onEvent(PlayerEvent.Hidden)
+            onEvent(PlayerEvent.Hidden)
           }
-          PlayerState.Big -> playerController.onEvent(PlayerEvent.Small)
+          PlayerState.Big -> onEvent(PlayerEvent.Small)
           is PlayerState.Hidden,
           PlayerState.TempHidden -> {}
         }
@@ -130,41 +131,43 @@ fun Player(
       Column {
         when (targetState) {
           PlayerState.Small -> {
+            val content = uiState.value
             SmallPlayerContent(
-              id = uiState.value.id,
-              author = uiState.value.author,
-              title = uiState.value.title,
-              cover = uiState.value.cover,
-              progress = uiState.value.playbackProgress.progress,
-              playPause = uiState.value.playPause,
-              seekControls = uiState.value.seekControls,
-              onSeekBackClick = { playerController.onEvent(PlayerEvent.SeekBackButton) },
-              onSeekForwardClick = { playerController.onEvent(PlayerEvent.SeekForwardButton) },
-              onPlayPauseClick = { playerController.onEvent(PlayerEvent.PlayPauseButton) },
-              onClicked = { playerController.onEvent(PlayerEvent.Big) },
+              id = content.id,
+              author = content.author,
+              title = content.title,
+              cover = content.cover,
+              progress = content.playbackProgress.progress,
+              playPause = content.playPause,
+              seekControls = content.seekControls,
+              onSeekBackClick = { onEvent(PlayerEvent.SeekBackButton) },
+              onSeekForwardClick = { onEvent(PlayerEvent.SeekForwardButton) },
+              onPlayPauseClick = { onEvent(PlayerEvent.PlayPauseButton) },
+              onClicked = { onEvent(PlayerEvent.Big) },
               onSwipeUp = onSwipeUp,
               onSwipeDown = onSwipeDown,
             )
           }
           PlayerState.Big -> {
+            val content = uiState.value
             BigPlayerContent(
-              id = uiState.value.id,
-              isBook = uiState.value.episodeId.isBlank(),
-              author = uiState.value.author,
-              title = uiState.value.title,
-              cover = uiState.value.cover,
-              progress = uiState.value.playbackProgress,
-              advancedControl = uiState.value.advancedControl,
-              chapters = uiState.value.playerChapters,
-              chapterTitleLine = uiState.value.chapterTitleLine,
-              chapterTimeDisplay = uiState.value.chapterTimeDisplay,
-              bookmarks = uiState.value.playerBookmarks,
-              newBookmarkTime = uiState.value.newBookmarkTime,
-              currentChapter = uiState.value.currentChapter,
-              playPause = uiState.value.playPause,
-              seekControls = uiState.value.seekControls,
+              id = content.id,
+              isBook = content.episodeId.isBlank(),
+              author = content.author,
+              title = content.title,
+              cover = content.cover,
+              progress = content.playbackProgress,
+              advancedControl = content.advancedControl,
+              chapters = content.playerChapters,
+              chapterTitleLine = content.chapterTitleLine,
+              chapterTimeDisplay = content.chapterTimeDisplay,
+              bookmarks = content.playerBookmarks,
+              newBookmarkTime = content.newBookmarkTime,
+              currentChapter = content.currentChapter,
+              playPause = content.playPause,
+              seekControls = content.seekControls,
               onSwipeUp = onSwipeUp,
-              usePointTwoSpeedSteps = uiState.value.usePointTwoSpeedSteps,
+              usePointTwoSpeedSteps = content.usePointTwoSpeedSteps,
               onSwipeDownProgress = { progress ->
                 isDraggingPlayer = true
                 dragProgress = progress
@@ -175,7 +178,7 @@ fun Player(
                   transitionState.seekTo(progress, PlayerState.Small)
                   if (shouldCollapsePlayerDrag(progress, velocity)) {
                     transitionState.animateTo(PlayerState.Small)
-                    playerController.onEvent(PlayerEvent.Small)
+                    onEvent(PlayerEvent.Small)
                   } else {
                     restoreExpandedPlayer()
                   }
@@ -185,7 +188,7 @@ fun Player(
                 isDraggingPlayer = false
                 compositionScope.launch { restoreExpandedPlayer() }
               },
-              onEvent = { event -> playerController.onEvent(event) },
+              onEvent = onEvent,
             )
           }
           is PlayerState.Hidden,

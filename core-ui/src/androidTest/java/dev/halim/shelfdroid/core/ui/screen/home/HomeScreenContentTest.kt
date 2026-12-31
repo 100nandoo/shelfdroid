@@ -31,6 +31,7 @@ import dev.halim.shelfdroid.core.ui.preview.AnimatedPreviewWrapper
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -422,6 +423,52 @@ class HomeScreenContentTest {
 
     composeRule.onNodeWithText("Author").assertIsDisplayed()
     composeRule.onAllNodesWithText("Added 27 Dec 2025").assertCountEquals(0)
+  }
+
+  @Test
+  fun changingLayoutReusesCatalogAndChangingSortInvalidatesOnlyAffectedList() {
+    val books = CountingList(listOf(BookUiState(id = "book", title = "Book")))
+    val podcasts = CountingList(listOf(PodcastUiState(id = "podcast", title = "Podcast")))
+    val library = LibraryUiState(id = "media", name = "Media", books = books, podcasts = podcasts)
+    val prefs =
+      mutableStateOf(
+        DisplayPrefs(listView = false, sortOrder = SortOrder.Asc, podcastSortOrder = SortOrder.Asc)
+      )
+    composeRule.setContent {
+      AnimatedPreviewWrapper {
+        HomeScreenContent(
+          libraryCount = 2,
+          pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 }),
+          uiState = homeUiState(Prefs(displayPrefs = prefs.value), listOf(library)),
+        )
+      }
+    }
+    composeRule.waitForIdle()
+    val bookReads = books.iterations
+    val podcastReads = podcasts.iterations
+    assertTrue(bookReads > 0 && podcastReads > 0)
+    composeRule.runOnIdle { prefs.value = prefs.value.copy(listView = true) }
+    composeRule.runOnIdle {
+      assertEquals(bookReads, books.iterations)
+      assertEquals(podcastReads, podcasts.iterations)
+      prefs.value = prefs.value.copy(sortOrder = SortOrder.Desc)
+    }
+    composeRule.runOnIdle {
+      assertTrue(books.iterations > bookReads)
+      assertEquals(podcastReads, podcasts.iterations)
+      prefs.value = prefs.value.copy(podcastSortOrder = SortOrder.Desc)
+    }
+    composeRule.runOnIdle { assertTrue(podcasts.iterations > podcastReads) }
+  }
+
+  private class CountingList<T>(private val items: List<T>) : List<T> by items {
+    var iterations = 0
+      private set
+
+    override fun iterator(): Iterator<T> {
+      iterations++
+      return items.iterator()
+    }
   }
 
   private fun emptyCatalogUiState(isAdmin: Boolean): HomeUiState =

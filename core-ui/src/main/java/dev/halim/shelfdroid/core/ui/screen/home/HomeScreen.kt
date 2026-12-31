@@ -383,8 +383,19 @@ fun LibraryContent(
   val listView = displayPrefs.listView
   val columnCount = remember(listView) { if (listView) 1 else 3 }
   val isDownloaded = displayPrefs.filter.isDownloaded()
-  val processedBooks = bookFilterAndSort(books, displayPrefs)
-  val processedPodcasts = podcastFilterAndSort(podcasts, displayPrefs)
+  val processedBooks =
+    remember(books, displayPrefs.filter, displayPrefs.bookSort, displayPrefs.sortOrder) {
+      bookFilterAndSort(books, displayPrefs)
+    }
+  val processedPodcasts =
+    remember(
+      podcasts,
+      displayPrefs.filter,
+      displayPrefs.podcastSort,
+      displayPrefs.podcastSortOrder,
+    ) {
+      podcastFilterAndSort(podcasts, displayPrefs)
+    }
   val showDownloadedEmptyState =
     shouldShowDownloadedEmptyState(displayPrefs, processedBooks, processedPodcasts)
 
